@@ -1,0 +1,163 @@
+﻿[INFO] Scanning for projects...
+[INFO] Loaded 24791 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------------< org.iwa:PIGCO >----------------------------
+[INFO] Building PIGCO 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.2.0:run (default-cli) > test-compile @ PIGCO >>>
+[INFO] Loaded 24791 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- openapi-generator:7.27.0:generate (openapi) @ PIGCO ---
+[INFO] Generating with dryRun=false
+[INFO] No .openapi-generator-ignore file found.
+[INFO] OpenAPI Generator: spring (server)
+[INFO] Generator 'spring' is considered stable.
+[INFO] ----------------------------------
+[INFO] Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[INFO] NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[INFO] Invoker Package Name, originally not set, is now derived from api package name: com.pigco
+[INFO] Defaulting includeHttpRequestContext to 'false' for blocking
+[WARNING] 'generateJsonIncludeAnnotations' is not set. Defaulting to false: no @JsonInclude annotations are generated and property inclusion is governed entirely by the global ObjectMapper (7.23.0-equivalent output). Set 'generateJsonIncludeAnnotations=false' to keep this behavior and silence this warning, or 'generateJsonIncludeAnnotations=true' to emit spec-honest @JsonInclude annotations (see 'optionalNonNullPropertyJsonInclude'). Note: before 7.24.0 released output had no field-level @JsonInclude, so leaving this unset preserves that behavior.
+[WARNING] 'generateJsonSetterNullsAnnotations' is not set. Defaulting to false: no @JsonSetter(nulls = ...) annotations are generated and deserialization null-handling is governed entirely by the global ObjectMapper (7.23.0-equivalent output). Set 'generateJsonSetterNullsAnnotations=false' to keep this behavior and silence this warning, or 'generateJsonSetterNullsAnnotations=true' to emit @JsonSetter(nulls = ...) on optional non-nullable fields.
+[INFO] Processing operation login
+[INFO] Processing operation logout
+[INFO] Processing operation getCurrentUser
+[INFO] Processing operation updateCurrentUser
+[INFO] Processing operation changeCurrentUserPassword
+[INFO] Processing operation getCurrentUserAvatar
+[INFO] Processing operation updateCurrentUserAvatar
+[INFO] Processing operation deleteCurrentUserAvatar
+[INFO] Processing operation getUserAvatar
+[INFO] Processing operation getChecklists
+[INFO] Processing operation createChecklist
+[INFO] Processing operation getChecklistById
+[INFO] Processing operation createChecklistItem
+[INFO] Processing operation updateChecklistItem
+[INFO] Processing operation getEmployees
+[INFO] Processing operation createEmployee
+[INFO] Processing operation getEmployeeById
+[INFO] Processing operation updateEmployee
+[INFO] Processing operation deactivateEmployee
+[INFO] Processing operation getOffboardingChecklists
+[INFO] Processing operation getOffboardingChecklistById
+[INFO] Processing operation updateOffboardingChecklistItem
+[INFO] Processing operation getDocuments
+[INFO] Processing operation createDocument
+[INFO] Processing operation getDocumentById
+[INFO] Processing operation deleteDocument
+[INFO] Processing operation downloadDocument
+[INFO] Processing operation getHrRequests
+[INFO] Processing operation createHrRequest
+[INFO] Processing operation getHrRequestById
+[INFO] Processing operation approveHrRequest
+[INFO] Processing operation rejectHrRequest
+[INFO] Processing operation getEvents
+[INFO] Processing operation createEvent
+[INFO] Processing operation getEventById
+[INFO] Processing operation updateEvent
+[INFO] Processing operation deleteEvent
+[INFO] Processing operation getNotifications
+[INFO] Processing operation markAllNotificationsAsRead
+[INFO] Processing operation markNotificationAsRead
+[INFO] Processing operation connectGoogleCalendar
+[INFO] Processing operation googleCalendarOAuthCallback
+[INFO] Processing operation getGoogleCalendarStatus
+[INFO] Processing operation getGoogleCalendarEvents
+[INFO] Processing operation disconnectGoogleCalendar
+[INFO] Model AvatarRequest not generated since it's marked as unused (due to form parameters) and `skipFormModel` (global property) set to true (default)
+[INFO] Model UserRoleType not generated due to schema mapping
+[INFO] Model DocumentRequest not generated since it's marked as unused (due to form parameters) and `skipFormModel` (global property) set to true (default)
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChangePasswordRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistItemCreateRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistItemRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistItemResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ChecklistResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\DeactivationReasonType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\DocumentPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\DocumentResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeeCreatedResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeeDeactivationRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeePage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeeRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeeResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EmployeeUpdateRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EventPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EventRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\EventResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\GoogleCalendarAuthorizationUrlResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\GoogleCalendarEventResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\GoogleCalendarEventsResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\GoogleCalendarStatusResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestDecisionRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestStatusType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\HrRequestType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\LoginRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\LoginResponse.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\NotificationPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\NotificationResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\NotificationType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingChecklistItemRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingChecklistItemResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingChecklistPage.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingChecklistResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingStatusType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OffboardingStepType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\OnboardingStatusType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\PageMetadata.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\ProblemDetail.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\SortDirectionType.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\UserRequest.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\model\UserResource.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\AuthApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\EmployeesApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\EventsApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\GoogleCalendarApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\HrRequestsApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\KnowledgeBaseApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\NotificationsApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\OffboardingApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\OnboardingApi.java
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\UsersApi.java
+[INFO] Skipping generation of Webhooks.
+[INFO] Skipped C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\pom.xml (Skipped by supportingFiles options supplied by user.)
+[INFO] Skipped C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\README.md (Skipped by supportingFiles options supplied by user.)
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\com\pigco\api\ApiUtil.java
+[INFO] Skipped C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\src\main\java\org\openapitools\configuration\EnumConverterConfiguration.java (Skipped by supportingFiles options supplied by user.)
+[INFO] Skipped C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\.openapi-generator-ignore (Skipped by supportingFiles options supplied by user.)
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\.openapi-generator\VERSION
+[INFO] writing file C:\Users\Alvaro\PIGCO\target\generated-sources\openapi\.openapi-generator\FILES
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donating to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ PIGCO ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ PIGCO ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 181 source files with javac [debug parameters release 25] to target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  33.310 s
+[INFO] Finished at: 2026-12-07T11:42:45-06:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project PIGCO: Fatal error compiling: error: release version 25 not supported -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

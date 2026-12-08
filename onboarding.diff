@@ -1,0 +1,254 @@
+diff --git a/src/app/pages/onboarding/onboarding.ts b/src/app/pages/onboarding/onboarding.ts
+index 2d7b5b9..618bfcb 100644
+--- a/src/app/pages/onboarding/onboarding.ts
++++ b/src/app/pages/onboarding/onboarding.ts
+@@ -1,13 +1,7 @@
+ import { NgClass } from '@angular/common';
+ import type { HttpErrorResponse } from '@angular/common/http';
+ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+-import {
+-  type AbstractControl,
+-  FormBuilder,
+-  ReactiveFormsModule,
+-  type ValidationErrors,
+-  Validators,
+-} from '@angular/forms';
++import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+ import { AuthService } from '@core/auth/auth.service';
+ import type { Employee } from '@features/employees/models/employee.model';
+ import { EmployeesService } from '@features/employees/services/employees.service';
+@@ -18,19 +12,43 @@ import type {
+   OnboardingProcess,
+   OnboardingStatus,
+   OnboardingTask,
++  PageMetadata,
+ } from '@features/onboarding/models/onboarding.model';
+ import { OnboardingService } from '@features/onboarding/services/onboarding.service';
+ import { EmployeeProfile } from '@shared/components/employee-profile/employee-profile';
+-
+-/** Rechaza valores compuestos solo por espacios. */
+-function notBlank(control: AbstractControl<string>): ValidationErrors | null {
+-  const value = control.value ?? '';
+-  return value.length > 0 && value.trim().length === 0 ? { required: true } : null;
+-}
++import { EmptyState } from '@shared/components/empty-state/empty-state';
++import { LoadingState } from '@shared/components/loading-state/loading-state';
++import { PageHeader } from '@shared/components/page-header/page-header';
++import { StatCard } from '@shared/components/stat-card/stat-card';
++import { getBackendDetail, getHttpErrorMessage } from '@shared/http-errors';
++import { RecentlyCreated } from '@shared/services/recently-created';
++import { orderNewestFirst, type StatusGroup, type Tone } from '@shared/utils';
++import { notBlank } from '@shared/validators';
++
++/** Actividades visibles en la tarjeta antes de "y N más". */
++const TASK_PREVIEW_LIMIT = 3;
++
++/** Tamaño de página alineado con el default del backend (`size`). */
++const PAGE_SIZE = 10;
++
++/** Orden y presentación de los grupos de la lista (mismos colores que las insignias). */
++const PROCESS_GROUPS: { status: OnboardingStatus; label: string; tone: Tone }[] = [
++  { status: 'PENDING', label: 'Pendientes', tone: 'warning' },
++  { status: 'IN_PROGRESS', label: 'En progreso', tone: 'primary' },
++  { status: 'COMPLETED', label: 'Completados', tone: 'success' },
++];
+ 
+ @Component({
+   selector: 'app-onboarding',
+-  imports: [NgClass, ReactiveFormsModule, EmployeeProfile],
++  imports: [
++    NgClass,
++    ReactiveFormsModule,
++    EmployeeProfile,
++    EmptyState,
++    LoadingState,
++    PageHeader,
++    StatCard,
++  ],
+   templateUrl: './onboarding.html',
+   styleUrl: './onboarding.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush,
+@@ -40,19 +58,28 @@ export class Onboarding {
+   private readonly employeesService = inject(EmployeesService);
+   private readonly formBuilder = inject(FormBuilder);
+   private readonly authService = inject(AuthService);
++  private readonly recentlyCreated = inject(RecentlyCreated);
+ 
+   /**
+-   * El backend reserva la creación y la gestión de actividades a Recursos Humanos y
+-   * Administrador; el colaborador solo consulta su propio proceso.
++   * El backend reserva la creación y la gestión de actividades a Capital Humano;
++   * el colaborador solo consulta su propio proceso.
+    */
+   protected readonly canManage = this.authService.getCurrentUser()?.role !== 'COLLABORATOR';
+ 
+   // ---------- Consulta ----------
+ 
+   protected readonly processes = signal<OnboardingProcess[]>([]);
++  protected readonly pageInfo = signal<PageMetadata | null>(null);
++  protected readonly currentPage = signal(0);
+   protected readonly isLoading = signal(true);
+   protected readonly loadError = signal('');
+ 
++  protected readonly totalPages = computed(() => this.pageInfo()?.totalPages ?? 0);
++  protected readonly hasPagination = computed(() => this.totalPages() > 1);
++  protected readonly currentPageNumber = computed(() => this.currentPage() + 1);
++  protected readonly isFirstPage = computed(() => this.currentPage() === 0);
++  protected readonly isLastPage = computed(() => this.currentPage() + 1 >= this.totalPages());
++
+   protected readonly inProgressCount = computed(
+     () => this.processes().filter((process) => process.status === 'IN_PROGRESS').length,
+   );
+@@ -61,8 +88,28 @@ export class Onboarding {
+     () => this.processes().filter((process) => process.status === 'COMPLETED').length,
+   );
+ 
++  protected readonly pendingCount = computed(
++    () => this.processes().filter((process) => process.status === 'PENDING').length,
++  );
++
+   protected readonly isEmpty = computed(() => this.processes().length === 0);
+ 
++  /**
++   * Procesos agrupados por estado, en el orden del flujo: lo que falta iniciar,
++   * lo que está en curso y lo terminado. Los grupos vacíos no se muestran.
++   */
++  protected readonly processGroups = computed<StatusGroup<OnboardingProcess>[]>(() =>
++    PROCESS_GROUPS.map(({ status, label, tone }) => ({
++      key: status,
++      label,
++      tone,
++      headingId: `onboarding-group-${status.toLowerCase()}`,
++      items: orderNewestFirst(this.processes(), this.recentlyCreated.ids('onboarding')).filter(
++        (process) => process.status === status,
++      ),
++    })).filter((group) => group.items.length > 0),
++  );
++
+   // ---------- Creación de incorporación ----------
+ 
+   protected readonly showForm = signal(false);
+@@ -136,9 +183,9 @@ export class Onboarding {
+ 
+   protected getStatusClasses(status: OnboardingStatus): string[] {
+     const classes: Record<OnboardingStatus, string[]> = {
+-      PENDING: ['bg-warning', 'text-dark'],
+-      IN_PROGRESS: ['bg-primary'],
+-      COMPLETED: ['bg-success'],
++      PENDING: ['badge-soft-warning'],
++      IN_PROGRESS: ['badge-soft-primary'],
++      COMPLETED: ['badge-soft-success'],
+     };
+ 
+     return classes[status];
+@@ -148,6 +195,19 @@ export class Onboarding {
+     return completed ? ['bi-check-circle-fill', 'text-success'] : ['bi-circle', 'text-secondary'];
+   }
+ 
++  protected isComplete(process: OnboardingProcess): boolean {
++    return process.progress >= 100;
++  }
++
++  /** La tarjeta resume las primeras actividades; el detalle muestra todas. */
++  protected getPreviewTasks(process: OnboardingProcess): OnboardingProcess['tasks'] {
++    return process.tasks.slice(0, TASK_PREVIEW_LIMIT);
++  }
++
++  protected getHiddenTaskCount(process: OnboardingProcess): number {
++    return Math.max(process.tasks.length - TASK_PREVIEW_LIMIT, 0);
++  }
++
+   protected getProgressLabel(employeeName: string): string {
+     return `Progreso de ${employeeName}`;
+   }
+@@ -183,9 +243,10 @@ export class Onboarding {
+     this.isLoading.set(true);
+     this.loadError.set('');
+ 
+-    this.onboardingService.getChecklists().subscribe({
++    this.onboardingService.getChecklists(this.currentPage(), PAGE_SIZE).subscribe({
+       next: (page) => {
+         this.processes.set(page.content.map((checklist) => this.toProcess(checklist)));
++        this.pageInfo.set(page.page);
+         this.isLoading.set(false);
+       },
+       error: (error: HttpErrorResponse) => {
+@@ -197,6 +258,23 @@ export class Onboarding {
+     });
+   }
+ 
++  protected previousPage(): void {
++    this.goToPage(this.currentPage() - 1);
++  }
++
++  protected nextPage(): void {
++    this.goToPage(this.currentPage() + 1);
++  }
++
++  private goToPage(page: number): void {
++    if (page < 0 || page >= this.totalPages()) {
++      return;
++    }
++
++    this.currentPage.set(page);
++    this.loadProcesses();
++  }
++
+   /** Sustituye el proceso actualizado en el listado y en el panel si está abierto. */
+   private applyUpdate(updated: OnboardingProcess): void {
+     this.processes.update((processes) =>
+@@ -289,6 +367,7 @@ export class Onboarding {
+     this.onboardingService.createChecklist({ employeeId }).subscribe({
+       next: (checklist) => {
+         const created = this.toProcess(checklist);
++        this.recentlyCreated.add('onboarding', created.id);
+ 
+         this.processes.update((processes) => [created, ...processes]);
+         this.isSaving.set(false);
+@@ -489,6 +568,7 @@ export class Onboarding {
+       status: checklist.status,
+       progress: this.calculateProgress(tasks, checklist.status),
+       tasks,
++      createdAt: checklist.createdAt,
+     };
+   }
+ 
+@@ -519,28 +599,15 @@ export class Onboarding {
+   // ---------- Errores ----------
+ 
+   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
+-    switch (error.status) {
+-      case 0:
+-        return 'No se pudo conectar con el servidor. Verifica tu conexión.';
+-      case 400:
+-        return 'Los datos no son válidos. Revisa la información capturada.';
+-      case 401:
+-        return 'Tu sesión expiró. Inicia sesión de nuevo.';
+-      case 403:
+-        return 'No tienes permisos para gestionar este proceso.';
+-      case 404:
+-        return 'El proceso de incorporación no existe o no se encontró.';
+-      case 409:
+-        return 'Ya existe un proceso para ese colaborador o la operación no es posible en el estado actual.';
+-      default: {
+-        if (error.status >= 500) {
+-          return fallback;
+-        }
+-
+-        const detail = (error.error as { detail?: unknown } | null)?.detail;
+-
+-        return typeof detail === 'string' && detail.trim() ? detail : fallback;
+-      }
+-    }
++    // En otros errores del cliente (4xx sin mensaje propio) se muestra el detalle del backend.
++    const clientErrorFallback =
++      error.status >= 400 && error.status < 500 ? (getBackendDetail(error) ?? fallback) : fallback;
++
++    return getHttpErrorMessage(error, clientErrorFallback, {
++      400: 'Los datos no son válidos. Revisa la información capturada.',
++      403: 'No tienes permisos para gestionar este proceso.',
++      404: 'El proceso de incorporación no existe o no se encontró.',
++      409: 'Ya existe un proceso para ese colaborador o la operación no es posible en el estado actual.',
++    });
+   }
+ }

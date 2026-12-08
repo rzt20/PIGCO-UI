@@ -1,0 +1,12 @@
+.git
+.github
+.angular
+.idea
+.vscode
+.husky
+node_modules
+src
+public
+coverage
+docker
+*.md

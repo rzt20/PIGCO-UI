@@ -1,0 +1,13 @@
+# Dependencies and lockfile
+node_modules/
+package-lock.json
+
+# Build output and caches
+dist/
+out-tsc/
+coverage/
+.angular/
+
+# Tooling internals
+.husky/_/
+.idea/
