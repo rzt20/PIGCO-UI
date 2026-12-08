@@ -1,0 +1,79 @@
+// Global stylesheet.
+//
+// 1. PIGCO palette and Bootstrap variable overrides (src/styles/_variables.scss).
+// 2. Bootstrap 5.3, imported by parts so the theme maps can include `accent` and
+//    `sidebar` (Bootstrap only generates `--bs-*-bg-subtle`, `--bs-*-text-emphasis`
+//    and `--bs-*-border-subtle` for the colors listed in those maps).
+// 3. Bootstrap Icons (`bi bi-*` classes).
+// 4. Estilos compartidos: modales y patrones de interfaz de PIGCO.
+
+@import 'bootstrap/scss/functions';
+@import './styles/variables';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+
+// Variantes suaves de los colores propios de PIGCO, con la misma fórmula que Bootstrap.
+$theme-colors-text: map-merge(
+  $theme-colors-text,
+  (
+    'accent': shade-color($pigco-accent, 60%),
+    'sidebar': $pigco-sidebar,
+  )
+);
+$theme-colors-bg-subtle: map-merge(
+  $theme-colors-bg-subtle,
+  (
+    'accent': tint-color($pigco-accent, 80%),
+    'sidebar': tint-color($pigco-sidebar, 90%),
+  )
+);
+$theme-colors-border-subtle: map-merge(
+  $theme-colors-border-subtle,
+  (
+    'accent': tint-color($pigco-accent, 60%),
+    'sidebar': tint-color($pigco-sidebar, 75%),
+  )
+);
+
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/navbar';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/accordion';
+@import 'bootstrap/scss/breadcrumb';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/tooltip';
+@import 'bootstrap/scss/popover';
+@import 'bootstrap/scss/carousel';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/placeholders';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
+
+@import 'bootstrap-icons/font/bootstrap-icons';
+@import './styles/modal';
+@import './styles/components';
+@import './styles/auth';

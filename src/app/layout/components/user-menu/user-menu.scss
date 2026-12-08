@@ -1,0 +1,156 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.user-menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  text-align: left;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 50rem;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Mismo avatar que usaba el menú lateral: acento de PIGCO con texto oscuro.
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--bs-sidebar);
+  background-color: var(--bs-accent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--bs-body-bg),
+    0 0 0 3px var(--bs-border-color);
+}
+
+.user-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-avatar-lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.user-menu-text {
+  flex-direction: column;
+  max-width: 12rem;
+  line-height: 1.2;
+}
+
+.user-menu-name,
+.user-menu-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
+
+.user-menu-role {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.user-menu-chevron {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.user-menu-panel {
+  width: 18rem;
+}
+
+.user-menu-identity {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding-block: 1rem;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--bs-body-color);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease;
+
+  .bi {
+    font-size: 1rem;
+    color: var(--bs-secondary-color);
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-body-color);
+    background-color: var(--bs-tertiary-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+  }
+}
+
+.user-menu-item-danger {
+  &,
+  .bi,
+  &:hover,
+  &:focus-visible {
+    color: var(--bs-danger);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--bs-danger-bg-subtle);
+  }
+
+  &:focus-visible {
+    outline-color: var(--bs-danger);
+  }
+}
+
+.user-menu-divider {
+  margin: 0.35rem 0.25rem;
+  border-color: var(--bs-border-color);
+  opacity: 1;
+}

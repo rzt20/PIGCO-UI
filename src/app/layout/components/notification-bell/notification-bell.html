@@ -1,0 +1,144 @@
+<button
+  #toggleButton
+  type="button"
+  class="header-icon-btn"
+  aria-haspopup="true"
+  aria-controls="notification-bell-panel"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="buttonLabel()"
+  [attr.title]="buttonLabel()"
+  (click)="toggle()"
+>
+  <i class="bi" [class.bi-bell]="!open()" [class.bi-bell-fill]="open()" aria-hidden="true"></i>
+
+  @if (bell.hasUnread()) {
+    <span class="bell-badge" aria-hidden="true">{{ bell.badgeLabel() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <div
+    id="notification-bell-panel"
+    class="header-dropdown bell-panel"
+    role="region"
+    aria-label="Notificaciones recientes"
+  >
+    <div class="header-dropdown-head">
+      <span class="fw-semibold">Últimas notificaciones</span>
+      <span class="small text-body-secondary">{{ unreadSummary() }}</span>
+    </div>
+
+    @if (bell.hasUnread()) {
+      <div class="bell-mark-all">
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0"
+          [disabled]="bell.isMarkingAll()"
+          [attr.aria-busy]="bell.isMarkingAll()"
+          (click)="bell.markAllAsRead()"
+        >
+          {{ markAllLabel() }}
+        </button>
+      </div>
+    }
+
+    @if (showMarkAllError()) {
+      <div class="bell-action-error" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        No se pudieron marcar todas como leídas.
+        <button type="button" class="btn btn-link btn-sm p-0" (click)="bell.markAllAsRead()">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @if (showLoading()) {
+      <div class="bell-state" role="status">
+        <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+        Cargando notificaciones...
+      </div>
+    } @else if (bell.loadError()) {
+      <div class="bell-state">
+        <i class="bi bi-exclamation-circle text-danger" aria-hidden="true"></i>
+        No se pudieron cargar las notificaciones.
+        <button type="button" class="btn btn-link btn-sm p-0" (click)="bell.refresh()">
+          Reintentar
+        </button>
+      </div>
+    } @else {
+      <ul class="bell-list list-unstyled mb-0">
+        @for (notification of bell.recent(); track notification.id) {
+          <li class="bell-item-row">
+            <div class="bell-item-content">
+              <button
+                type="button"
+                class="bell-item"
+                [class.is-unread]="!notification.read"
+                [attr.aria-label]="openLabel(notification)"
+                [attr.title]="openLabel(notification)"
+                [disabled]="bell.isMarkingAll()"
+                (click)="openNotification(notification)"
+              >
+                <span
+                  class="icon-chip icon-chip-sm"
+                  [class]="getChipClass(notification)"
+                  aria-hidden="true"
+                >
+                  <i class="bi" [class]="getIcon(notification)"></i>
+                </span>
+
+                <span class="bell-item-body">
+                  <span class="bell-item-title">{{ getTitle(notification) }}</span>
+                  <span class="bell-item-message">{{ getMessage(notification) }}</span>
+                  <span class="bell-item-time">{{ getRelativeTime(notification) }}</span>
+                </span>
+
+                @if (!notification.read) {
+                  <span class="bell-unread-dot">
+                    <span class="visually-hidden">Sin leer</span>
+                  </span>
+                }
+              </button>
+
+              @if (!notification.read) {
+                <button
+                  type="button"
+                  class="bell-mark-one"
+                  [attr.aria-label]="markOneLabel(notification)"
+                  [attr.title]="markOneLabel(notification)"
+                  [disabled]="bell.isMarkingAll()"
+                  (click)="markOneAsRead(notification)"
+                >
+                  <i class="bi bi-check2" aria-hidden="true"></i>
+                </button>
+              }
+            </div>
+
+            @if (bell.hasMarkError(notification.id)) {
+              <div class="bell-item-error" role="alert">
+                No se pudo marcar como leída.
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm p-0"
+                  (click)="markOneAsRead(notification)"
+                >
+                  Reintentar
+                </button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="bell-state">
+            <i class="bi bi-bell-slash text-body-secondary" aria-hidden="true"></i>
+            No tienes notificaciones por ahora.
+          </li>
+        }
+      </ul>
+    }
+
+    <a class="header-dropdown-foot" routerLink="/notifications" (click)="close()">
+      Ver todas las notificaciones
+      <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+  </div>
+}

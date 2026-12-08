@@ -1,0 +1,183 @@
+// Los modales se elevan por encima de la barra lateral y de cualquier otro
+// elemento con z-index de Bootstrap (backdrop 1050 / modal 1055).
+.modal-backdrop.hr-request-modal-backdrop {
+  z-index: 1060;
+}
+
+.modal.hr-request-modal {
+  z-index: 1065;
+
+  // El modal de "Nueva solicitud" usa el mismo verde vivo de referencia que
+  // "Nuevo empleado", en vez del naranja genérico de .modal-content.
+  .modal-content {
+    border-top-color: var(--hr-lime);
+  }
+}
+
+// Verde vivo de referencia ("Nuevo empleado"): todos los botones "Nueva
+// solicitud" de esta pantalla (cabecera, estado vacío y el del modal) lo
+// comparten; no afecta a los botones "success" del resto de la app.
+:host {
+  --hr-lime: #31ca0b;
+}
+
+.btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--hr-lime);
+  --bs-btn-border-color: var(--hr-lime);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--hr-lime) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--hr-lime) 80%, black);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: color-mix(in srgb, var(--hr-lime) 80%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--hr-lime) 75%, black);
+  --bs-btn-disabled-bg: var(--hr-lime);
+  --bs-btn-disabled-border-color: var(--hr-lime);
+}
+
+// Tabla de solicitudes: contenedor con el mismo borde y radio que las tarjetas.
+.requests-table-wrap {
+  background-color: var(--bs-white);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+  transition: opacity 150ms ease-in-out;
+
+  // Al cambiar de página o filtro la tabla se atenúa apenas en vez de
+  // desaparecer, así el usuario no pierde la referencia de dónde estaba,
+  // sin que los colores (insignias de estado, avatares...) se vean opacados.
+  &.is-loading {
+    opacity: 0.85;
+    pointer-events: none;
+  }
+}
+
+.table.requests-table {
+  --bs-table-bg: var(--bs-white);
+
+  min-width: 56rem;
+  margin-bottom: 0;
+
+  thead {
+    --bs-table-bg: var(--bs-light);
+  }
+
+  thead th {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+    white-space: nowrap;
+  }
+
+  // Proporciones del diseño: el solicitante y las acciones necesitan más
+  // espacio; tipo, período, fecha de envío y estado son columnas compactas.
+  thead th:nth-child(1) {
+    width: 30%;
+  }
+
+  thead th:nth-child(2),
+  thead th:nth-child(4) {
+    width: 12%;
+  }
+
+  thead th:nth-child(3) {
+    width: 14%;
+  }
+
+  thead th:nth-child(5) {
+    width: 14%;
+  }
+
+  thead th:nth-child(6) {
+    width: 18%;
+  }
+
+  tbody td {
+    padding: 1rem;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.request-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--bs-white);
+  background-color: var(--bs-primary);
+  border-radius: 50%;
+}
+
+.request-avatar-neutral {
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-secondary-bg);
+}
+
+.request-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+  white-space: nowrap;
+}
+
+.request-period {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.request-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--bs-primary-text-emphasis);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-pill);
+  transition:
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out;
+
+  .bi {
+    font-size: 0.7rem;
+    transition: transform 150ms ease-in-out;
+  }
+
+  &:hover {
+    background-color: var(--bs-primary-bg-subtle);
+    border-color: var(--bs-primary);
+
+    .bi {
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+    border-radius: var(--bs-border-radius-pill);
+  }
+}
+
+// La respuesta de Capital Humano (CCHH) se distingue del resto de los datos del detalle.
+.response-box {
+  padding: 0.75rem 1rem;
+  background-color: var(--bs-tertiary-bg);
+  border-left: 3px solid var(--bs-primary);
+  border-radius: 0.5rem;
+}

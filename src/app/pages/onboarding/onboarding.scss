@@ -1,0 +1,196 @@
+// Verde vivo de referencia ("Nuevo empleado"): los botones "Nueva incorporación"
+// de esta pantalla lo comparten; no afecta a los botones "success" del resto de la app.
+:host {
+  --onboarding-lime: #31ca0b;
+}
+
+.btn-success {
+  --bs-btn-color: #000;
+  --bs-btn-bg: var(--onboarding-lime);
+  --bs-btn-border-color: var(--onboarding-lime);
+  --bs-btn-hover-color: #000;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--onboarding-lime) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--onboarding-lime) 80%, black);
+  --bs-btn-active-color: #000;
+  --bs-btn-active-bg: color-mix(in srgb, var(--onboarding-lime) 80%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--onboarding-lime) 75%, black);
+  --bs-btn-disabled-color: #000;
+  --bs-btn-disabled-bg: var(--onboarding-lime);
+  --bs-btn-disabled-border-color: var(--onboarding-lime);
+}
+
+// El modal de "Nueva incorporación" usa el mismo verde vivo en vez del
+// naranja genérico de .modal-content.
+.modal.onboarding-create-modal .modal-content {
+  border-top-color: var(--onboarding-lime);
+}
+
+// Barra de progreso nativa (<progress>): no hereda las variables --bs-progress-*
+// de Bootstrap porque esas solo existen dentro de .progress, así que se declaran aquí.
+.onboarding-progress {
+  --progress-fill: var(--bs-primary);
+  --bs-progress-height: 0.5rem;
+  --bs-progress-bg: var(--bs-secondary-bg);
+  --bs-progress-border-radius: 50rem;
+
+  display: block;
+  width: 100%;
+  height: var(--bs-progress-height);
+  appearance: none;
+  border: 0;
+  border-radius: var(--bs-progress-border-radius);
+  overflow: hidden;
+  background-color: var(--bs-progress-bg);
+
+  // Al completarse cambia a verde (el mismo verde vivo de "Nueva incorporación"):
+  // el estado se entiende sin leer el porcentaje.
+  &.is-complete {
+    --progress-fill: var(--onboarding-lime);
+  }
+}
+
+.onboarding-progress::-webkit-progress-bar {
+  background-color: var(--bs-progress-bg);
+  border-radius: var(--bs-progress-border-radius);
+}
+
+.onboarding-progress::-webkit-progress-value {
+  background-color: var(--progress-fill);
+  border-radius: var(--bs-progress-border-radius);
+  transition: width 0.3s ease;
+}
+
+.onboarding-progress::-moz-progress-bar {
+  background-color: var(--progress-fill);
+  border-radius: var(--bs-progress-border-radius);
+}
+
+// Tabla de procesos: mismo contenedor que las demás tablas de listado de la app.
+.onboarding-table-wrap {
+  background-color: var(--bs-white);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.table.onboarding-table {
+  --bs-table-bg: var(--bs-white);
+
+  min-width: 50rem;
+  margin-bottom: 0;
+
+  thead {
+    --bs-table-bg: var(--bs-light);
+  }
+
+  thead th {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 1rem;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  // Toda la fila abre el detalle: el cursor lo anuncia y el botón sigue siendo
+  // el punto de acceso para teclado y lectores de pantalla.
+  tbody tr.process-row {
+    cursor: pointer;
+  }
+
+  tbody tr.process-row:hover .process-link {
+    background-color: var(--bs-primary-bg-subtle);
+    border-color: var(--bs-primary);
+  }
+
+  // La columna de acciones queda fija al hacer scroll horizontal, para que
+  // "Ver detalles" siga alcanzable sin desplazarse hasta el final de la tabla.
+  thead th:last-child,
+  tbody td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background-color: var(--bs-table-bg);
+    border-left: 1px solid var(--bs-border-color);
+  }
+}
+
+.onboarding-progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 9rem;
+
+  .onboarding-progress {
+    flex: 1 1 auto;
+    margin-bottom: 0;
+  }
+}
+
+// Botón "Ver detalles" de la tabla: mismo estilo que .request-link en hr-requests.
+.process-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--bs-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-pill);
+  transition:
+    background-color 150ms ease-in-out,
+    border-color 150ms ease-in-out;
+
+  .bi {
+    font-size: 0.7rem;
+    transition: transform 150ms ease-in-out;
+  }
+
+  &:hover {
+    background-color: var(--bs-primary-bg-subtle);
+    border-color: var(--bs-primary);
+
+    .bi {
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+    border-radius: var(--bs-border-radius-pill);
+  }
+}
+
+// Actividades completadas: se atenúan para que destaquen las pendientes.
+.task-row.is-done p:first-child {
+  color: var(--bs-secondary-color);
+  text-decoration: line-through;
+}
+
+.task-row.is-done {
+  background-color: var(--bs-tertiary-bg);
+}
+
+// El modal "Agregar actividad" se abre encima del detalle: se eleva sobre los
+// z-index de Bootstrap (backdrop 1050 / modal 1055) para que no queden al mismo nivel.
+.modal-backdrop.task-modal-backdrop {
+  z-index: 1060;
+}
+
+.modal.task-modal {
+  z-index: 1065;
+}

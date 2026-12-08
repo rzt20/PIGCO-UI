@@ -1,0 +1,15 @@
+<div class="empty-state" [class.card]="framed()">
+  <span class="icon-chip icon-chip-lg icon-chip-secondary" aria-hidden="true">
+    <i class="bi {{ icon() }}"></i>
+  </span>
+
+  <h4 class="empty-state-title">{{ title() }}</h4>
+
+  @if (description()) {
+    <p class="empty-state-description">{{ description() }}</p>
+  }
+
+  <div class="empty-state-actions">
+    <ng-content />
+  </div>
+</div>

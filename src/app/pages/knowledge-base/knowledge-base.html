@@ -1,0 +1,518 @@
+<div class="page">
+  <app-page-header
+    title="Base de conocimiento"
+    subtitle="Consulta documentos, manuales y recursos internos de la organización."
+  >
+    <button type="button" class="btn btn-success" (click)="openDocumentForm()">
+      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+      Agregar documento
+    </button>
+  </app-page-header>
+
+  <!-- Notificaciones -->
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="successMessage.set('')"
+      ></button>
+    </div>
+  }
+
+  @if (actionError()) {
+    <div class="alert alert-danger alert-inline align-items-center" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ actionError() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="actionError.set('')"
+      ></button>
+    </div>
+  }
+
+  <!-- Resumen -->
+  <section class="row g-3 mb-4" aria-label="Resumen de documentos">
+    <div class="col-12 col-md">
+      <app-stat-card
+        label="Documentos disponibles"
+        [value]="totalDocuments()"
+        icon="bi-file-earmark-text"
+      />
+    </div>
+
+    <div class="col-12 col-md">
+      <app-stat-card
+        label="Categorías en esta página"
+        [value]="categoryCount()"
+        icon="bi-folder2-open"
+        tone="accent"
+      />
+    </div>
+
+    <div class="col-12 col-md">
+      <app-stat-card
+        label="Resultados encontrados"
+        [value]="totalElements()"
+        icon="bi-search"
+        tone="success"
+      />
+    </div>
+  </section>
+
+  <!-- Filtros -->
+  <section class="card filter-bar mb-3" aria-label="Filtros de documentos">
+    <div class="card-body">
+      <div class="document-toolbar-row">
+        <div class="document-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input
+            #searchInput
+            id="documentSearch"
+            type="search"
+            class="form-control"
+            placeholder="Buscar por nombre, categoría o autor…"
+            aria-label="Buscar documentos"
+            [value]="searchTerm()"
+            (input)="onSearch(searchInput.value)"
+          />
+          <kbd class="document-search-shortcut" aria-hidden="true">
+            <span class="d-none d-md-inline">{{ shortcutModifierLabel }}</span>
+            K
+          </kbd>
+        </div>
+
+        <select
+          #categorySelect
+          id="categoryFilter"
+          class="form-select w-auto"
+          aria-label="Filtrar por categoría"
+          title="Se muestran las categorías vistas hasta ahora; puede haber más al navegar otras páginas."
+          [value]="categoryFilter()"
+          (change)="onCategoryFilterChange(categorySelect.value)"
+        >
+          <option value="">Todas las categorías</option>
+          @for (category of knownCategories(); track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+
+        <select
+          #sortSelect
+          id="sortOption"
+          class="form-select w-auto"
+          aria-label="Ordenar documentos"
+          title="El orden se aplica solo a los documentos de la página actual."
+          [value]="sortOption()"
+          (change)="onSortChange(sortSelect.value)"
+        >
+          <option value="recent">Más recientes</option>
+          <option value="oldest">Más antiguos</option>
+          <option value="title-asc">Nombre (A-Z)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resumen de resultados -->
+  <div class="document-results-summary mb-3">
+    <span class="fw-semibold">{{ resultsCountLabel() }}</span>
+    <span class="text-body-secondary">{{ resultsBreakdownLabel() }}</span>
+
+    @if (hasActiveFilters()) {
+      <button type="button" class="btn btn-link btn-sm p-0 ms-2" (click)="clearFilters()">
+        <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+        Limpiar filtros
+      </button>
+    }
+  </div>
+
+  <!-- Documentos -->
+  <section aria-labelledby="documents-title">
+    <div class="section-heading">
+      <h3 id="documents-title">Documentos internos</h3>
+    </div>
+
+    @if (isLoading()) {
+      <app-loading-state message="Cargando documentos..." />
+    } @else if (loadError()) {
+      <div class="alert alert-danger alert-inline align-items-center" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <span class="alert-text">{{ loadError() }}</span>
+
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadDocuments()">
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+          Reintentar
+        </button>
+      </div>
+    } @else if (hasDocuments()) {
+      <div class="table-responsive document-table-wrap" (scroll)="closeActionsMenu()">
+        <table class="table table-hover align-middle document-table">
+          <thead>
+            <tr>
+              <th scope="col">Documento</th>
+              <th scope="col">Formato</th>
+              <th scope="col">Categoría</th>
+              <th scope="col">Autor</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tamaño</th>
+              <th scope="col" class="text-end">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (document of displayedDocuments(); track document.id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="icon-chip icon-chip-sm icon-chip-primary" aria-hidden="true">
+                      <i class="bi bi-file-earmark-text"></i>
+                    </span>
+                    <div class="min-w-0">
+                      <p class="document-row-title fw-semibold mb-0">{{ document.title }}</p>
+                      @if (hasDescription(document)) {
+                        <p class="document-row-description text-body-secondary small mb-0">
+                          {{ document.description }}
+                        </p>
+                      }
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="badge" [ngClass]="getFileTypeBadgeClass(document)">
+                    {{ getFileTypeLabel(document) }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (hasCategory(document)) {
+                    <span class="badge text-bg-secondary">{{ document.category }}</span>
+                  } @else {
+                    <span class="text-body-secondary">—</span>
+                  }
+                </td>
+
+                <td class="text-nowrap">{{ getAuthor(document) }}</td>
+
+                <td class="text-nowrap">{{ getDocumentDate(document) }}</td>
+
+                <td class="text-nowrap">{{ formatFileSize(document.fileSize) }}</td>
+
+                <td class="text-end">
+                  <div class="document-row-actions">
+                    <button
+                      type="button"
+                      id="document-actions-toggle-{{ document.id }}"
+                      class="document-icon-btn"
+                      aria-haspopup="menu"
+                      [attr.aria-expanded]="isActionsMenuOpen(document.id)"
+                      [attr.aria-controls]="
+                        isActionsMenuOpen(document.id) ? getActionsMenuId(document.id) : null
+                      "
+                      [attr.aria-label]="getActionsToggleAriaLabel(document.title)"
+                      (click)="toggleActionsMenu(document, $event)"
+                    >
+                      <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Menú de acciones: se renderiza fuera de la tabla y se posiciona junto al
+           botón que lo abrió, para que no lo recorte el scroll de .table-responsive. -->
+      @if (activeActionsDocument(); as activeDocument) {
+        <div
+          #actionsMenu
+          class="document-actions-menu"
+          [id]="getActionsMenuId(activeDocument.id)"
+          role="menu"
+          (focusout)="onActionsMenuFocusOut($event)"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            class="document-actions-item"
+            (click)="openDocument(activeDocument); closeActionsMenu()"
+          >
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            Ver
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            class="document-actions-item"
+            [disabled]="isDownloading(activeDocument)"
+            (click)="downloadDocument(activeDocument); closeActionsMenu()"
+          >
+            <i class="bi bi-download" aria-hidden="true"></i>
+            Descargar
+          </button>
+
+          @if (canDelete(activeDocument)) {
+            <div class="document-actions-divider"></div>
+
+            <button
+              type="button"
+              role="menuitem"
+              class="document-actions-item text-danger"
+              (click)="confirmDeleteDocument(activeDocument); closeActionsMenu()"
+            >
+              <i class="bi bi-trash" aria-hidden="true"></i>
+              Eliminar
+            </button>
+          }
+        </div>
+      }
+    } @else if (hasActiveFilters()) {
+      <app-empty-state
+        icon="bi-search"
+        title="No se encontraron documentos"
+        description="Intenta cambiar el texto de búsqueda o seleccionar otra categoría."
+      >
+        <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">
+          <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>
+          Limpiar filtros
+        </button>
+      </app-empty-state>
+    } @else {
+      <app-empty-state
+        icon="bi-folder-x"
+        title="Aún no hay documentos"
+        description="Agrega manuales, políticas o formatos para que el equipo los consulte aquí."
+      />
+    }
+  </section>
+
+  <!-- Paginación -->
+  @if (showPagination()) {
+    <nav class="pager" aria-label="Paginación">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="isFirstPage()"
+        (click)="previousPage()"
+      >
+        <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+        Anterior
+      </button>
+
+      <span class="pager-status">Página {{ currentPageNumber() }} de {{ totalPages() }}</span>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-sm"
+        [disabled]="isLastPage()"
+        (click)="nextPage()"
+      >
+        Siguiente
+        <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+
+  <!-- Modal: agregar documento -->
+  @if (showDocumentForm()) {
+    <div
+      class="modal fade show d-block document-create-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="documentModalTitle"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 id="documentModalTitle" class="modal-title fw-bold">Agregar documento</h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar formulario"
+              [disabled]="isUploading()"
+              (click)="closeDocumentForm()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <app-document-form
+              class="d-block"
+              [isSubmitting]="isUploading()"
+              [uploadError]="uploadError()"
+              (documentSubmitted)="uploadDocument($event)"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Modal: vista previa -->
+  @if (selectedDocument(); as document) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="previewModalTitle"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <h5 id="previewModalTitle" class="modal-title fw-bold">{{ document.title }}</h5>
+              <small class="text-muted">{{ document.fileName }}</small>
+            </div>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar vista previa"
+              (click)="closeDocument()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            @if (isPreviewLoading()) {
+              <app-loading-state message="Cargando vista previa..." [framed]="false" />
+            } @else if (documentUrl(); as url) {
+              <iframe
+                [src]="url"
+                class="document-preview d-block w-100 border rounded bg-light"
+                title="Vista previa del documento PDF"
+              ></iframe>
+            } @else if (!isPdf(document)) {
+              <app-empty-state
+                icon="bi-file-earmark-text"
+                title="Vista previa no disponible"
+                description="Este formato no se puede visualizar directamente aquí. Puedes descargar el documento para consultarlo."
+                [framed]="false"
+              />
+            } @else {
+              <!-- Es un PDF: si no hay URL y ya no está cargando, la descarga para la vista
+                   previa falló. Se muestra el error real en vez del mensaje genérico de
+                   "formato no soportado", porque el banner de actionError() queda detrás
+                   del modal y el usuario nunca lo ve. -->
+              <div class="alert alert-danger mb-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2" aria-hidden="true"></i>
+                {{ previewErrorMessage() }}
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                (click)="openDocument(document)"
+              >
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+                Reintentar vista previa
+              </button>
+            }
+          </div>
+
+          <!-- La descarga queda a mano desde la vista previa, sin volver a la lista. -->
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeDocument()">
+              Cerrar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="isDownloading(document)"
+              (click)="downloadDocument(document)"
+            >
+              @if (isDownloading(document)) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="bi bi-download me-2" aria-hidden="true"></i>
+              }
+              Descargar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Modal: confirmar eliminación -->
+  @if (documentToDelete(); as document) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      aria-describedby="deleteModalDescription"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 id="deleteModalTitle" class="modal-title fw-bold">
+              <i class="bi bi-trash text-danger me-2"></i>
+              Confirmar eliminación
+            </h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar confirmación"
+              [disabled]="isDeleting()"
+              (click)="cancelDeleteDocument()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <p>
+              ¿Estás seguro de que deseas eliminar el documento
+              <strong>{{ document.title }}</strong>?
+            </p>
+
+            <p id="deleteModalDescription" class="text-muted small mb-0">
+              Esta acción no se puede deshacer.
+            </p>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [disabled]="isDeleting()"
+              (click)="cancelDeleteDocument()"
+            >
+              Cancelar
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="isDeleting()"
+              (click)="deleteDocument()"
+            >
+              @if (isDeleting()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="bi bi-trash me-1"></i>
+              }
+              Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+</div>

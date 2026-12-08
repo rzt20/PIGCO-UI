@@ -1,0 +1,126 @@
+<form [formGroup]="documentForm" (ngSubmit)="onSubmit()">
+  @if (uploadError()) {
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
+      <i class="bi bi-exclamation-circle-fill flex-shrink-0" aria-hidden="true"></i>
+      <span class="flex-grow-1">{{ uploadError() }}</span>
+    </div>
+  }
+
+  <!-- Nombre -->
+  <div class="mb-3">
+    <label for="title" class="form-label">
+      Nombre del documento<span class="required-mark">*</span>
+    </label>
+
+    <input
+      id="title"
+      type="text"
+      class="form-control"
+      [class.is-invalid]="titleInvalid()"
+      formControlName="title"
+      placeholder="Ej. Manual de bienvenida"
+      maxlength="150"
+    />
+
+    @if (titleInvalid()) {
+      <small class="text-danger">Ingresa un nombre válido.</small>
+    }
+  </div>
+
+  <!-- Descripción -->
+  <div class="mb-3">
+    <label for="description" class="form-label">Descripción</label>
+
+    <textarea
+      id="description"
+      class="form-control"
+      rows="3"
+      formControlName="description"
+      placeholder="Describe brevemente el contenido del documento..."
+      maxlength="500"
+    ></textarea>
+
+    <small class="form-text d-block mt-1">Opcional.</small>
+  </div>
+
+  <!-- Categoría -->
+  <div class="mb-3">
+    <label for="category" class="form-label">Categoría</label>
+
+    <input
+      id="category"
+      type="text"
+      class="form-control"
+      formControlName="category"
+      placeholder="Ej. Capital Humano (CCHH)"
+      maxlength="100"
+    />
+
+    <small class="form-text d-block mt-1">Opcional.</small>
+  </div>
+
+  <!-- Archivo: el texto del input nativo depende del idioma del navegador. -->
+  <div class="mb-4">
+    <span class="form-label fw-semibold d-block">
+      Archivo<span class="required-mark">*</span>
+    </span>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input
+        #fileInput
+        id="documentFile"
+        type="file"
+        class="visually-hidden"
+        [attr.accept]="acceptedFileExtensions"
+        (change)="onFileSelected($event)"
+      />
+
+      <label for="documentFile" class="btn btn-outline-secondary mb-0">
+        <i class="bi bi-paperclip me-1" aria-hidden="true"></i>
+        Seleccionar archivo
+      </label>
+
+      <span class="text-muted small">
+        @if (selectedFile) {
+          <i class="bi bi-file-earmark-check text-success me-1" aria-hidden="true"></i>
+          {{ selectedFile.name }} ({{ formatFileSize(selectedFile.size) }})
+        } @else {
+          Ningún archivo seleccionado
+        }
+      </span>
+    </div>
+
+    <small class="text-muted d-block mt-1">
+      Formatos permitidos: {{ allowedFileTypesLabel }}. Tamaño máximo: {{ maxFileSizeLabel }}.
+    </small>
+
+    @if (fileError) {
+      <small class="text-danger d-block mt-2">
+        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+        {{ fileError }}
+      </small>
+    }
+  </div>
+
+  <!-- Acciones -->
+  <div class="d-flex justify-content-end gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [disabled]="isSubmitting()"
+      (click)="clearForm()"
+    >
+      Limpiar
+    </button>
+
+    <button type="submit" class="btn btn-success" [disabled]="isSubmitDisabled()">
+      @if (isSubmitting()) {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        Subiendo...
+      } @else {
+        <i class="bi bi-upload me-1"></i>
+        Agregar documento
+      }
+    </button>
+  </div>
+</form>

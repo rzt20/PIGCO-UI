@@ -1,0 +1,257 @@
+// Los colores, bordes, focos y disposición vienen de Bootstrap y de los patrones
+// globales (src/styles/_components.scss). Aquí solo quedan detalles propios.
+
+// Verde vivo de referencia ("Nuevo empleado"): el botón "Agregar documento" (y
+// el de su formulario, en document-form.scss) lo comparten; no afecta a los
+// botones "success" del resto de la app. Se expone como variable heredable
+// porque app-document-form es un componente hijo con su propio encapsulado.
+:host {
+  --kb-lime: #31ca0b;
+}
+
+.btn-success {
+  --bs-btn-color: #000;
+  --bs-btn-bg: var(--kb-lime);
+  --bs-btn-border-color: var(--kb-lime);
+  --bs-btn-hover-color: #000;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--kb-lime) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--kb-lime) 80%, black);
+  --bs-btn-active-color: #000;
+  --bs-btn-active-bg: color-mix(in srgb, var(--kb-lime) 80%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--kb-lime) 75%, black);
+  --bs-btn-disabled-color: #000;
+  --bs-btn-disabled-bg: var(--kb-lime);
+  --bs-btn-disabled-border-color: var(--kb-lime);
+}
+
+// El modal de "Agregar documento" usa el mismo verde vivo en vez del naranja
+// genérico de .modal-content.
+.modal.document-create-modal .modal-content {
+  border-top-color: var(--kb-lime);
+}
+
+// ---------------------------------------------------------------------------
+// Barra de herramientas: búsqueda, categoría y orden.
+// ---------------------------------------------------------------------------
+
+.document-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.document-search {
+  position: relative;
+  flex: 1 1 20rem;
+
+  .bi-search {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: var(--bs-secondary-color);
+  }
+
+  .form-control {
+    padding-right: 3.25rem;
+    padding-left: 2.25rem;
+  }
+}
+
+.document-search-shortcut {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  transform: translateY(-50%);
+  padding: 0.15rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-tertiary-bg);
+  border: 0;
+  border-radius: 0.3rem;
+  white-space: nowrap;
+}
+
+.document-results-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+// ---------------------------------------------------------------------------
+// Tabla de documentos: mismo contenedor que las demás tablas de listado de la app.
+// ---------------------------------------------------------------------------
+
+.document-table-wrap {
+  background-color: var(--bs-white);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-lg);
+}
+
+.table.document-table {
+  --bs-table-bg: var(--bs-white);
+
+  min-width: 56rem;
+  margin-bottom: 0;
+
+  thead {
+    --bs-table-bg: var(--bs-light);
+  }
+
+  thead th {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+    white-space: nowrap;
+  }
+
+  thead th:nth-child(1) {
+    width: 33%;
+  }
+
+  thead th:nth-child(2) {
+    width: 8%;
+  }
+
+  thead th:nth-child(3) {
+    width: 14%;
+  }
+
+  thead th:nth-child(4) {
+    width: 15%;
+  }
+
+  thead th:nth-child(5) {
+    width: 10%;
+  }
+
+  thead th:nth-child(6) {
+    width: 9%;
+  }
+
+  thead th:nth-child(7) {
+    width: 11%;
+  }
+
+  tbody td {
+    padding: 1rem;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+// Título y descripción no tienen espacio garantizado (la columna es flexible):
+// se truncan a una línea en vez de desbordar o empujar al resto de la fila.
+.document-row-title,
+.document-row-description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-row-title {
+  color: var(--bs-body-color);
+}
+
+// ---------------------------------------------------------------------------
+// Menú de acciones (Ver / Descargar / Eliminar).
+// ---------------------------------------------------------------------------
+
+.document-row-actions {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.document-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.1rem;
+  color: var(--bs-secondary-color);
+  background: none;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--bs-primary);
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+}
+
+// position: fixed porque se renderiza fuera de .table-responsive (su scroll
+// recortaría un menú posicionado como absolute dentro de la tabla).
+.document-actions-menu {
+  position: fixed;
+  z-index: 1040;
+  min-width: 10rem;
+  // Respaldo para viewports muy bajos donde ni abrir hacia arriba alcanza:
+  // el menú se recorta y permite scroll interno en vez de desbordar la pantalla.
+  max-height: calc(100vh - 1rem);
+  padding: 0.35rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.16);
+}
+
+.document-actions-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+
+  &:hover {
+    background-color: var(--bs-tertiary-bg);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.document-actions-divider {
+  margin: 0.25rem 0.1rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+// Alto del visor de PDF dentro del modal.
+.document-preview {
+  height: 65vh;
+  min-height: 400px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .document-icon-btn {
+    transition: none;
+  }
+}

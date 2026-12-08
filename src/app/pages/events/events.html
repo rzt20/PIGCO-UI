@@ -1,0 +1,820 @@
+<div class="page">
+  <app-page-header
+    [title]="canManage ? 'Eventos' : 'Mi calendario'"
+    [subtitle]="
+      canManage
+        ? 'Consulta el calendario general y administra las reuniones de la organización.'
+        : 'Consulta únicamente las reuniones en las que participas.'
+    "
+  >
+    <!-- Integración con Google Calendar: estado + acción en un solo grupo -->
+    <div class="google-connect d-flex align-items-center gap-2">
+      <span class="badge" [ngClass]="google.badgeClass()">
+        <i class="bi bi-google me-1" aria-hidden="true"></i>
+        {{ google.statusLabel() }}
+      </span>
+
+      @if (google.status().connected) {
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="google.isBusy()"
+          (click)="disconnectGoogleCalendar()"
+        >
+          @if (google.isBusy()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Desconectando...
+          } @else {
+            <i class="bi bi-plug-fill me-1" aria-hidden="true"></i>
+            Desconectar
+          }
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          [disabled]="google.isBusy()"
+          (click)="google.connect()"
+        >
+          @if (google.isBusy()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Conectando...
+          } @else {
+            <i class="bi bi-plug me-1" aria-hidden="true"></i>
+            Conectar Google Calendar
+          }
+        </button>
+      }
+    </div>
+
+    @if (canManage) {
+      <button type="button" class="btn btn-primary" (click)="openForm()">
+        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+        Nuevo evento
+      </button>
+    }
+  </app-page-header>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="successMessage.set('')"
+      ></button>
+    </div>
+  }
+
+  @if (google.error()) {
+    <div class="alert alert-danger alert-inline" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ google.error() }}</span>
+    </div>
+  }
+
+  @if (google.eventsError()) {
+    <div class="alert alert-warning alert-inline" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ google.eventsError() }}</span>
+    </div>
+  }
+
+  @if (detailError()) {
+    <div class="alert alert-danger alert-inline" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ detailError() }}</span>
+    </div>
+  }
+
+  <!-- Create / edit event modal -->
+  @if (showForm()) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="event-form-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content event-form-modal" [ngClass]="getFormColorClass()">
+          <form [formGroup]="eventForm" (ngSubmit)="submitEvent()" novalidate>
+            <div class="modal-header align-items-start">
+              <div class="me-3">
+                <h2 id="event-form-title" class="modal-title h5 mb-1">
+                  {{ editingEventId() ? 'Editar evento' : 'Nuevo evento' }}
+                </h2>
+
+                <p class="text-muted small mb-0">
+                  {{
+                    editingEventId()
+                      ? 'Actualiza los datos y guarda los cambios.'
+                      : 'Completa la información para publicar la reunión.'
+                  }}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn-close"
+                aria-label="Cerrar formulario"
+                [disabled]="isSaving()"
+                (click)="closeForm()"
+              ></button>
+            </div>
+
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="event-title" class="form-label"
+                    >Título<span class="required-mark">*</span></label
+                  >
+                  <input
+                    id="event-title"
+                    type="text"
+                    class="form-control"
+                    [class.is-invalid]="titleError"
+                    formControlName="title"
+                    placeholder="Nombre del evento"
+                    autocomplete="off"
+                  />
+                  @if (titleError) {
+                    <small class="text-danger d-block mt-1">{{ titleError }}</small>
+                  }
+                </div>
+
+                <div class="col-12">
+                  <label for="event-description" class="form-label fw-semibold">
+                    Descripción
+                  </label>
+                  <textarea
+                    id="event-description"
+                    class="form-control"
+                    rows="3"
+                    [class.is-invalid]="descriptionError"
+                    formControlName="description"
+                    placeholder="Describe de qué trata el evento"
+                  ></textarea>
+                  @if (descriptionError) {
+                    <small class="text-danger d-block mt-1">{{ descriptionError }}</small>
+                  }
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="event-location" class="form-label fw-semibold">Ubicación</label>
+                  <input
+                    id="event-location"
+                    type="text"
+                    class="form-control"
+                    formControlName="location"
+                    placeholder="Lugar del evento"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <div class="col-12 col-md-8">
+                  <label for="event-meeting-url" class="form-label fw-semibold">
+                    URL de reunión
+                  </label>
+                  <input
+                    id="event-meeting-url"
+                    type="url"
+                    class="form-control"
+                    [class.is-invalid]="meetingUrlError"
+                    formControlName="meetingUrl"
+                    placeholder="https://meet.google.com/..."
+                    autocomplete="off"
+                  />
+                  @if (meetingUrlError) {
+                    <small class="text-danger d-block mt-1">{{ meetingUrlError }}</small>
+                  }
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="event-start" class="form-label"
+                    >Inicio<span class="required-mark">*</span></label
+                  >
+                  <input
+                    id="event-start"
+                    type="datetime-local"
+                    class="form-control"
+                    [class.is-invalid]="startDateError"
+                    formControlName="startDate"
+                  />
+                  @if (startDateError) {
+                    <small class="text-danger d-block mt-1">{{ startDateError }}</small>
+                  }
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label for="event-end" class="form-label"
+                    >Fin<span class="required-mark">*</span></label
+                  >
+                  <input
+                    id="event-end"
+                    type="datetime-local"
+                    class="form-control"
+                    [class.is-invalid]="endDateError"
+                    formControlName="endDate"
+                  />
+                  @if (endDateError) {
+                    <small class="text-danger d-block mt-1">{{ endDateError }}</small>
+                  }
+                </div>
+
+                <div class="col-12">
+                  <label for="participant-search" class="form-label fw-semibold">
+                    Participantes
+                  </label>
+                  <input
+                    id="participant-search"
+                    type="search"
+                    class="form-control mb-2"
+                    [value]="participantSearch()"
+                    (input)="onParticipantSearch($event)"
+                    placeholder="Buscar por nombre o correo"
+                    autocomplete="off"
+                  />
+
+                  @if (employeesError()) {
+                    <div class="alert alert-warning py-2 small" role="alert">
+                      {{ employeesError() }}
+                    </div>
+                  }
+
+                  <div class="scroll-panel p-2">
+                    @for (employee of filteredEmployees(); track employee.id) {
+                      <label class="participant-option d-flex align-items-start gap-2">
+                        <input
+                          type="checkbox"
+                          class="form-check-input mt-1"
+                          [checked]="isParticipantSelected(employee.id)"
+                          (change)="toggleParticipant(employee.id, $event)"
+                        />
+                        <span class="small">
+                          <span class="fw-semibold">{{ employee.fullName }}</span>
+                          <span class="text-muted d-block">
+                            {{ employee.email }} · {{ getRoleLabel(employee.role) }}
+                          </span>
+                        </span>
+                      </label>
+                    } @empty {
+                      <p class="text-muted small mb-0">No se encontraron empleados.</p>
+                    }
+                  </div>
+
+                  <small class="text-muted">
+                    {{ selectedParticipantIds().length }} participante(s) seleccionado(s).
+                  </small>
+                </div>
+              </div>
+
+              @if (actionError()) {
+                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                  {{ actionError() }}
+                </div>
+              }
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="closeForm()"
+                [disabled]="isSaving()"
+              >
+                Cancelar
+              </button>
+
+              <button type="submit" class="btn btn-primary" [disabled]="isEventSubmitDisabled()">
+                @if (isSaving()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Guardando...
+                } @else {
+                  <i class="bi bi-check-lg me-2"></i>
+                  {{ editingEventId() ? 'Guardar cambios' : 'Crear evento' }}
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Summary -->
+  <section class="row g-3 mb-4" aria-label="Resumen de eventos">
+    <div class="col-12 col-sm-4">
+      <app-stat-card label="Eventos del mes" [value]="summary().total" icon="bi-calendar3" />
+    </div>
+
+    <div class="col-12 col-sm-4">
+      <app-stat-card
+        label="Próximos"
+        [value]="summary().upcoming"
+        icon="bi-calendar-plus"
+        tone="info"
+      />
+    </div>
+
+    <div class="col-12 col-sm-4">
+      <app-stat-card
+        label="Finalizados"
+        [value]="summary().finished"
+        icon="bi-calendar-check"
+        tone="secondary"
+      />
+    </div>
+  </section>
+
+  <!-- Monthly calendar -->
+  <section class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          aria-label="Mes anterior"
+          (click)="previousMonth()"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <h3 class="h5 fw-semibold mb-0">{{ monthLabel() }}</h3>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          aria-label="Mes siguiente"
+          (click)="nextMonth()"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToToday()">
+        <i class="bi bi-calendar-check me-1"></i>
+        Hoy
+      </button>
+    </div>
+
+    <div class="calendar-legend px-3 py-2 d-flex flex-wrap gap-3 small text-muted">
+      <span class="d-inline-flex align-items-center gap-1">
+        <span class="legend-swatch legend-swatch-pigco"></span>
+        Eventos PIGCO
+      </span>
+      @if (google.status().connected) {
+        <span class="d-inline-flex align-items-center gap-1">
+          <span class="legend-swatch legend-swatch-google"></span>
+          Eventos de Google Calendar
+        </span>
+      }
+    </div>
+
+    <div class="card-body p-0">
+      @if (loadError()) {
+        <div class="alert alert-danger alert-inline align-items-center m-3" role="alert">
+          <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+          <span class="alert-text">{{ loadError() }}</span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadEvents()">
+            <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+            Reintentar
+          </button>
+        </div>
+      }
+
+      <!-- El estado del mes se muestra arriba de la cuadrícula para que sea visible sin desplazarse. -->
+      @if (isLoading()) {
+        <div class="calendar-status" role="status">
+          <span class="spinner-border spinner-border-sm text-primary" aria-hidden="true"></span>
+          <span>Cargando eventos...</span>
+        </div>
+      } @else if (showEmptyState()) {
+        <div class="calendar-status">
+          <span class="icon-chip icon-chip-sm icon-chip-secondary" aria-hidden="true">
+            <i class="bi bi-calendar-event"></i>
+          </span>
+          <div>
+            <p class="fw-semibold mb-0">
+              {{
+                canManage
+                  ? 'No hay eventos programados este mes'
+                  : 'No tienes reuniones programadas este mes'
+              }}
+            </p>
+            <p class="text-body-secondary small mb-0">
+              {{
+                canManage
+                  ? 'Usa las flechas para revisar otro mes o crea un evento nuevo.'
+                  : 'Usa las flechas para revisar otro mes.'
+              }}
+            </p>
+          </div>
+        </div>
+      }
+
+      <div class="calendar-scroll" [class.is-loading]="isLoading()">
+        <div class="calendar-grid" role="grid" [attr.aria-label]="monthLabel()">
+          <div class="calendar-weekdays" role="row">
+            @for (name of weekDayNames; track name) {
+              <div class="calendar-weekday" role="columnheader">{{ name }}</div>
+            }
+          </div>
+
+          @for (week of calendarWeeks(); track $index) {
+            <div class="calendar-week" role="row">
+              @for (day of week; track day.iso) {
+                <div
+                  class="calendar-day"
+                  role="gridcell"
+                  [class.calendar-day-muted]="!day.inMonth"
+                  [class.calendar-day-today]="day.isToday"
+                >
+                  <span class="calendar-day-number">{{ day.dayNumber }}</span>
+
+                  @for (entry of getDayEntries(day); track entry.key) {
+                    <button
+                      type="button"
+                      class="calendar-event"
+                      [ngClass]="getEntryChipClasses(entry)"
+                      [title]="entry.event.title"
+                      (click)="onEntryClick(entry)"
+                    >
+                      <span class="calendar-event-time">
+                        @if (isGoogleEntry(entry)) {
+                          <i class="bi bi-google me-1" aria-hidden="true"></i>
+                        }
+                        {{ getEntryStartTime(entry) }}
+                      </span>
+                      <span class="calendar-event-title">{{ entry.event.title }}</span>
+                    </button>
+                  }
+
+                  @if (getHiddenEventCount(day); as hiddenCount) {
+                    <button type="button" class="calendar-more" (click)="toggleDay(day)">
+                      +{{ hiddenCount }} más
+                    </button>
+                  } @else if (isDayExpanded(day)) {
+                    <button type="button" class="calendar-more" (click)="toggleDay(day)">
+                      Ver menos
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (hasPagination()) {
+    <nav class="pager" aria-label="Paginación">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="isFirstPage()"
+        (click)="previousPage()"
+      >
+        <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+        Anterior
+      </button>
+
+      <span class="pager-status">Página {{ currentPageNumber() }} de {{ totalPages() }}</span>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="isLastPage()"
+        (click)="nextPage()"
+      >
+        Siguiente
+        <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+
+  <!-- Event detail modal -->
+  @if (selectedEvent(); as event) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="event-detail-title"
+    >
+      <h2 id="event-detail-title" class="visually-hidden">Detalle del evento</h2>
+
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content event-detail-modal" [ngClass]="getEventColorClass(event)">
+          <div class="modal-header align-items-start">
+            <div class="d-flex align-items-start gap-3 me-3">
+              <div class="event-date-block" aria-hidden="true">
+                <span class="event-date-day">{{ getEventDay(event) }}</span>
+                <span class="event-date-month">{{ getEventMonth(event) }}</span>
+              </div>
+
+              <div>
+                <h3 class="modal-title h5 mb-2">{{ event.title }}</h3>
+
+                <span class="badge" [ngClass]="getStatusClasses(event)">
+                  {{ getTimeStatusLabel(event) }}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar detalle del evento"
+              (click)="closeDetail()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="event-meta mb-4">
+              <div class="event-meta-item">
+                <span class="event-meta-icon" aria-hidden="true">
+                  <i class="bi bi-clock"></i>
+                </span>
+                <div>
+                  <span class="event-meta-label">Horario</span>
+                  <span class="event-meta-value">{{ getSchedule(event) }}</span>
+                </div>
+              </div>
+
+              <div class="event-meta-item">
+                <span class="event-meta-icon" aria-hidden="true">
+                  <i class="bi bi-geo-alt"></i>
+                </span>
+                <div>
+                  <span class="event-meta-label">Ubicación</span>
+                  <span class="event-meta-value">{{ getLocation(event.location) }}</span>
+                </div>
+              </div>
+
+              @if (event.meetingUrl) {
+                <div class="event-meta-item">
+                  <span class="event-meta-icon" aria-hidden="true">
+                    <i class="bi bi-camera-video"></i>
+                  </span>
+                  <div>
+                    <span class="event-meta-label">Reunión virtual</span>
+                    <a
+                      class="event-meta-value"
+                      [href]="event.meetingUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Unirse a la reunión
+                    </a>
+                  </div>
+                </div>
+              }
+
+              @if (event.createdBy) {
+                <div class="event-meta-item">
+                  <span class="event-meta-icon" aria-hidden="true">
+                    <i class="bi bi-person"></i>
+                  </span>
+                  <div>
+                    <span class="event-meta-label">Organizado por</span>
+                    <span class="event-meta-value">
+                      {{ event.createdBy.fullName }}
+                      <span class="text-muted">· {{ getRoleLabel(event.createdBy.role) }}</span>
+                    </span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <h4 class="h6 fw-semibold">Descripción</h4>
+            <p class="mb-4">{{ getDescription(event.description) }}</p>
+
+            <h4 class="h6 fw-semibold">Participantes</h4>
+            @if (hasParticipants(event)) {
+              @if (hasSelectedEventParticipants()) {
+                <ul class="list-unstyled participant-chips mb-0">
+                  @for (participant of selectedEventParticipants(); track participant.id) {
+                    <li class="participant-chip">
+                      <span class="participant-avatar" aria-hidden="true">
+                        {{ getInitials(participant.fullName) }}
+                      </span>
+                      <span class="participant-info">
+                        <span class="participant-name">{{ participant.fullName }}</span>
+                        <span class="participant-role">{{ getRoleLabel(participant.role) }}</span>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="text-muted small mb-0">
+                  {{ getParticipantCount(event) }} participante(s).
+                </p>
+              }
+            } @else {
+              <p class="text-muted small mb-0">Sin participantes registrados.</p>
+            }
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closeDetail()">
+              Cerrar
+            </button>
+
+            @if (canManage) {
+              <button type="button" class="btn btn-outline-primary" (click)="startEdit(event)">
+                <i class="bi bi-pencil me-2"></i>
+                Editar
+              </button>
+
+              <button type="button" class="btn btn-outline-danger" (click)="cancelEvent(event)">
+                <i class="bi bi-trash me-2"></i>
+                Cancelar reunión
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Google Calendar event detail (read-only: Google nunca modifica PIGCO) -->
+  @if (google.selectedEvent(); as event) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="google-event-detail-title"
+    >
+      <h2 id="google-event-detail-title" class="visually-hidden">
+        Detalle del evento de Google Calendar
+      </h2>
+
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content event-detail-modal calendar-event-google-modal">
+          <div class="modal-header align-items-start">
+            <div class="d-flex align-items-start gap-3 me-3">
+              <div class="event-date-block" aria-hidden="true">
+                <span class="event-date-day">{{ getEventDay(event) }}</span>
+                <span class="event-date-month">{{ getEventMonth(event) }}</span>
+              </div>
+
+              <div>
+                <h3 class="modal-title h5 mb-2">{{ event.title }}</h3>
+
+                <span class="badge bg-info text-dark">
+                  <i class="bi bi-google me-1" aria-hidden="true"></i>
+                  Google Calendar
+                </span>
+                @if (event.allDay) {
+                  <span class="badge bg-secondary ms-1">Todo el día</span>
+                }
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar detalle del evento de Google"
+              (click)="closeGoogleEventDetail()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="event-meta mb-4">
+              <div class="event-meta-item">
+                <span class="event-meta-icon" aria-hidden="true">
+                  <i class="bi bi-clock"></i>
+                </span>
+                <div>
+                  <span class="event-meta-label">Horario</span>
+                  <span class="event-meta-value">{{ getSchedule(event) }}</span>
+                </div>
+              </div>
+
+              @if (event.location) {
+                <div class="event-meta-item">
+                  <span class="event-meta-icon" aria-hidden="true">
+                    <i class="bi bi-geo-alt"></i>
+                  </span>
+                  <div>
+                    <span class="event-meta-label">Ubicación</span>
+                    <span class="event-meta-value">{{ event.location }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <h4 class="h6 fw-semibold">Descripción</h4>
+            <p class="mb-0">{{ getDescription(event.description) }}</p>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="closeGoogleEventDetail()"
+            >
+              Cerrar
+            </button>
+
+            @if (event.htmlLink) {
+              <a
+                class="btn btn-primary"
+                [href]="event.htmlLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="bi bi-box-arrow-up-right me-2"></i>
+                Abrir en Google Calendar
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+  }
+
+  <!-- Cancel event confirmation modal -->
+  @if (eventToCancel(); as event) {
+    <div
+      class="modal fade show d-block delete-confirm-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-event-title"
+      aria-describedby="cancel-event-description"
+      (keydown.enter)="$event.stopPropagation()"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 id="cancel-event-title" class="modal-title h5 mb-0">Cancelar reunión</h2>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar confirmación"
+              [disabled]="isCancelling()"
+              (click)="closeCancelConfirmation()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <p id="cancel-event-description" class="mb-0">
+              ¿Estás seguro de que deseas cancelar la reunión
+              <strong>{{ event.title }}</strong
+              >?
+            </p>
+
+            <p class="text-muted small mt-2 mb-0">Esta acción no se puede deshacer.</p>
+
+            @if (cancelError()) {
+              <div class="alert alert-danger mt-3 mb-0" role="alert">
+                {{ cancelError() }}
+              </div>
+            }
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [disabled]="isCancelling()"
+              (click)="closeCancelConfirmation()"
+            >
+              Volver
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-danger"
+              [disabled]="isCancelling()"
+              (click)="confirmCancelEvent()"
+            >
+              @if (isCancelling()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                Cancelando...
+              } @else {
+                <i class="bi bi-trash me-2" aria-hidden="true"></i>
+                Sí, cancelar reunión
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show delete-confirm-backdrop"></div>
+  }
+</div>

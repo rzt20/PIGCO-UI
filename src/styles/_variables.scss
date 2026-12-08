@@ -1,0 +1,122 @@
+// PIGCO palette: single source of truth for every color in the app.
+//
+// The values feed Bootstrap's theme map, so each color is available as
+// Bootstrap classes (`bg-*`, `text-*`, `btn-*`, `border-*`...) and as CSS
+// variables (`--bs-*`, `--bs-*-rgb`). Change a color here and it updates everywhere.
+
+// Brand (del diseño Figma "PIGCO - Pantallas": naranja IWA como color único de marca)
+$pigco-primary: #f6a016;
+$pigco-secondary: #6c757d;
+$pigco-accent: #f6a016;
+$pigco-sidebar: #2e1f0f; // marrón oscuro del sidebar en Figma
+
+// Status
+$pigco-success: #2e9e6b;
+$pigco-info: #3a9bd9;
+$pigco-warning: #f2b705;
+$pigco-danger: #d64561;
+
+// Neutrals
+$pigco-white: #ffffff;
+$pigco-light: #f1f3f6;
+$pigco-dark: #212529;
+$pigco-border: #dee2e6;
+
+// Sidebar
+$pigco-sidebar-text: rgba($pigco-white, 0.85);
+$pigco-sidebar-text-active: $pigco-white;
+$pigco-sidebar-hover-bg: rgba($pigco-white, 0.08);
+$pigco-sidebar-active-bg: rgba(
+  $pigco-white,
+  0.1
+); // neutro: el ámbar queda en el indicador y el icono
+$pigco-sidebar-indicator: $pigco-accent;
+$pigco-sidebar-border: rgba($pigco-white, 0.1);
+$pigco-sidebar-logo-bg: $pigco-accent;
+$pigco-sidebar-logo-text: $pigco-sidebar;
+
+// Header
+$pigco-header-bg: $pigco-white;
+
+// Layout
+$pigco-sidebar-width: 260px;
+$pigco-sidebar-width-collapsed: 76px;
+$pigco-header-height: 64px;
+$pigco-content-max-width: 1440px; // evita líneas y rejillas demasiado anchas en monitores grandes
+
+// Superficies: una sola escala de radios y sombras para tarjetas, modales e insignias.
+$pigco-radius-sm: 0.375rem;
+$pigco-radius: 0.5rem;
+$pigco-radius-lg: 0.75rem;
+$pigco-radius-xl: 1rem;
+$pigco-shadow-sm:
+  0 1px 2px rgba($pigco-dark, 0.05),
+  0 1px 3px rgba($pigco-dark, 0.04);
+$pigco-shadow: 0 6px 16px rgba($pigco-dark, 0.08);
+$pigco-shadow-lg: 0 1.25rem 2.5rem rgba($pigco-dark, 0.16);
+$pigco-transition: 0.18s ease;
+
+// Typography, radius and surfaces (Bootstrap)
+$headings-font-weight: 600;
+$border-radius-sm: $pigco-radius-sm;
+$border-radius: $pigco-radius;
+$border-radius-lg: $pigco-radius-lg;
+$border-radius-xl: $pigco-radius-xl;
+$box-shadow-sm: $pigco-shadow-sm;
+$box-shadow: $pigco-shadow;
+$box-shadow-lg: $pigco-shadow-lg;
+
+$card-border-color: $pigco-border;
+$card-border-radius: $pigco-radius-lg;
+$card-cap-bg: $pigco-white;
+$card-cap-padding-y: 0.875rem;
+
+$btn-font-weight: 500;
+// El borde por defecto (#e3e8ef) casi no se distingue sobre blanco: los campos
+// necesitan un contorno algo más visible que el de las tarjetas.
+$input-border-color: mix($pigco-dark, $pigco-border, 14%);
+$input-btn-focus-color-opacity: 0.2;
+$form-label-font-weight: 600;
+$form-label-margin-bottom: 0.375rem;
+
+// Las insignias de estado se leen mejor como "pastillas" con algo más de aire.
+$badge-font-weight: 600;
+$badge-padding-y: 0.4em;
+$badge-padding-x: 0.7em;
+$badge-border-radius: 50rem;
+
+$alert-border-radius: $pigco-radius-lg;
+$modal-backdrop-opacity: 0.45;
+$progress-height: 0.5rem;
+$progress-border-radius: 50rem;
+$breadcrumb-margin-bottom: 0;
+$breadcrumb-divider-color: rgba($pigco-dark, 0.4);
+
+// Bootstrap overrides
+$white: $pigco-white;
+$primary: $pigco-primary;
+$secondary: $pigco-secondary;
+$success: $pigco-success;
+$info: $pigco-info;
+$warning: $pigco-warning;
+$danger: $pigco-danger;
+$light: $pigco-light;
+$dark: $pigco-dark;
+$body-bg: $pigco-light;
+$body-color: $pigco-dark;
+$border-color: $pigco-border;
+
+// Bootstrap theme colors, extended with `accent` and `sidebar`
+// (generates `bg-accent`, `text-accent`, `bg-sidebar`, `--bs-accent-rgb`...).
+$theme-colors: (
+  'primary': $primary,
+  'secondary': $secondary,
+  'success': $success,
+  'info': $info,
+  'warning': $warning,
+  'danger': $danger,
+  'light': $light,
+  'dark': $dark,
+  'accent': $pigco-accent,
+  'sidebar': $pigco-sidebar,
+);

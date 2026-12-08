@@ -1,0 +1,370 @@
+// Estado del mes (cargando / sin eventos), visible encima de la cuadrícula.
+.calendar-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+// Mientras carga, la cuadrícula se atenúa en lugar de desaparecer: el mes no "salta".
+.calendar-scroll.is-loading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+}
+
+.calendar-grid {
+  min-width: 760px;
+}
+
+.calendar-weekdays,
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-weekday {
+  padding: 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 7.5rem;
+  padding: 0.4rem;
+  border-right: 1px solid var(--bs-border-color);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.calendar-week .calendar-day:last-child {
+  border-right: none;
+}
+
+.calendar-day-muted {
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-tertiary-bg);
+}
+
+.calendar-day-today {
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+.calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  width: 1.6rem;
+  height: 1.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 50%;
+}
+
+.calendar-day-today .calendar-day-number {
+  color: var(--bs-white);
+  background-color: var(--bs-primary);
+}
+
+.calendar-event {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: left;
+  background-color: var(--event-soft, var(--bs-primary-bg-subtle));
+  color: var(--event-text, var(--bs-primary-text-emphasis));
+  border: 0;
+  border-left: 3px solid var(--event-accent, var(--bs-primary));
+  border-radius: 0.35rem;
+  overflow: hidden;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.calendar-event:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0.25rem 0.5rem rgba(var(--bs-dark-rgb), 0.12);
+}
+
+.calendar-event-finished {
+  opacity: 0.55;
+}
+
+.calendar-event-time {
+  font-weight: 700;
+}
+
+.calendar-event-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calendar-more {
+  padding: 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bs-primary);
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.calendar-more:hover {
+  text-decoration: underline;
+}
+
+.calendar-legend {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+  border-left: 3px solid;
+}
+
+.legend-swatch-pigco {
+  color: var(--bs-primary);
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+.legend-swatch-google {
+  color: var(--bs-info);
+  background-color: var(--bs-info-bg-subtle);
+}
+
+/* Los eventos de Google se distinguen por su color y el icono de la insignia. */
+.calendar-event-google {
+  --event-accent: var(--bs-info);
+  --event-soft: var(--bs-info-bg-subtle);
+  --event-text: var(--bs-info-text-emphasis);
+}
+
+.calendar-event-google-modal {
+  border-top-color: var(--bs-info);
+}
+
+.participant-option {
+  padding: 0.25rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.participant-option:hover {
+  background-color: var(--bs-tertiary-bg);
+}
+
+// ---------------------------------------------------------------------------
+// Colores por reunión: cada clase toma los valores de la paleta PIGCO.
+// ---------------------------------------------------------------------------
+
+.event-color-primary {
+  --event-accent: var(--bs-primary);
+  --event-soft: var(--bs-primary-bg-subtle);
+  --event-text: var(--bs-primary-text-emphasis);
+}
+
+.event-color-secondary {
+  --event-accent: var(--bs-secondary);
+  --event-soft: var(--bs-secondary-bg-subtle);
+  --event-text: var(--bs-secondary-text-emphasis);
+}
+
+.event-color-success {
+  --event-accent: var(--bs-success);
+  --event-soft: var(--bs-success-bg-subtle);
+  --event-text: var(--bs-success-text-emphasis);
+}
+
+.event-color-info {
+  --event-accent: var(--bs-info);
+  --event-soft: var(--bs-info-bg-subtle);
+  --event-text: var(--bs-info-text-emphasis);
+}
+
+.event-color-warning {
+  --event-accent: var(--bs-warning);
+  --event-soft: var(--bs-warning-bg-subtle);
+  --event-text: var(--bs-warning-text-emphasis);
+}
+
+.event-color-danger {
+  --event-accent: var(--bs-danger);
+  --event-soft: var(--bs-danger-bg-subtle);
+  --event-text: var(--bs-danger-text-emphasis);
+}
+
+.event-color-accent {
+  --event-accent: var(--bs-accent);
+  --event-soft: var(--bs-accent-bg-subtle);
+  --event-text: var(--bs-accent-text-emphasis);
+}
+
+// ---------------------------------------------------------------------------
+// Modales de detalle y formulario
+// ---------------------------------------------------------------------------
+
+// El borde superior hereda el color del evento; el resto del estilo es global.
+.event-detail-modal,
+.event-form-modal {
+  border-top-color: var(--event-accent, var(--bs-primary));
+}
+
+.event-form-modal form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 3.5rem);
+}
+
+.event-form-modal .modal-body {
+  overflow-y: auto;
+}
+
+.event-date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.75rem;
+  padding: 0.45rem 0.6rem;
+  color: var(--event-text, var(--bs-primary-text-emphasis));
+  background-color: var(--event-soft, var(--bs-primary-bg-subtle));
+  border-radius: 0.85rem;
+}
+
+.event-date-day {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.event-date-month {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.event-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.event-meta-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.event-meta-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 2.1rem;
+  font-size: 0.9rem;
+  color: var(--event-text, var(--bs-primary-text-emphasis));
+  background-color: var(--event-soft, var(--bs-primary-bg-subtle));
+  border-radius: 50%;
+}
+
+.event-meta-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.event-meta-value {
+  display: block;
+  font-size: 0.925rem;
+}
+
+.participant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.participant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.35rem;
+  background-color: var(--bs-white);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+}
+
+.participant-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: 0 0 1.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--event-text, var(--bs-primary-text-emphasis));
+  background-color: var(--event-soft, var(--bs-primary-bg-subtle));
+  border-radius: 50%;
+}
+
+.participant-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.participant-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.participant-role {
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-event {
+    transition: none;
+  }
+}
+
+/* La confirmación se apila encima del detalle del evento. */
+.delete-confirm-modal {
+  z-index: 1075;
+}
+
+.delete-confirm-backdrop {
+  z-index: 1070;
+}

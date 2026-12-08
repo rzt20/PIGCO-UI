@@ -1,0 +1,70 @@
+// Estilo compartido por todos los modales de la aplicación.
+.modal-content {
+  overflow: hidden;
+  border: 0;
+  border-top: 4px solid var(--bs-primary);
+  border-radius: 1rem;
+  box-shadow: 0 1.5rem 3rem rgba(var(--bs-dark-rgb), 0.18);
+  animation: app-modal-pop 0.18s ease-out;
+}
+
+.modal-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+// Cada modal usaba un nivel y peso de encabezado distinto (h2/h3/h5, semibold/bold):
+// aquí se unifica el aspecto sin tocar la semántica de cada uno.
+.modal-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background-color: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+
+  // El gap sustituye al margen que Bootstrap pone a cada botón.
+  > * {
+    margin: 0;
+  }
+}
+
+@keyframes app-modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .modal-header {
+    padding: 1rem;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-content {
+    animation: none;
+  }
+}

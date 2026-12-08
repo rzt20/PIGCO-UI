@@ -1,0 +1,63 @@
+<button
+  #toggleButton
+  type="button"
+  class="user-menu-toggle"
+  aria-haspopup="true"
+  aria-controls="user-menu-panel"
+  [attr.aria-expanded]="open()"
+  [attr.aria-label]="toggleLabel()"
+  (click)="toggle()"
+>
+  <span class="user-avatar" aria-hidden="true">
+    @if (avatarSrc(); as src) {
+      <img [src]="src" alt="" class="user-avatar-image" />
+    } @else {
+      {{ initials() }}
+    }
+  </span>
+
+  <span class="user-menu-text d-none d-md-flex">
+    <span class="user-menu-name">{{ user()?.fullName }}</span>
+    <span class="user-menu-role">{{ roleLabel() }}</span>
+  </span>
+
+  <i class="bi bi-chevron-down user-menu-chevron d-none d-md-inline" aria-hidden="true"></i>
+</button>
+
+@if (open()) {
+  <div id="user-menu-panel" class="header-dropdown user-menu-panel" role="menu">
+    <div class="header-dropdown-head user-menu-identity">
+      <span class="user-avatar user-avatar-lg" aria-hidden="true">
+        @if (avatarSrc(); as src) {
+          <img [src]="src" alt="" class="user-avatar-image" />
+        } @else {
+          {{ initials() }}
+        }
+      </span>
+      <div class="min-w-0">
+        <p class="fw-semibold mb-0 text-truncate">{{ user()?.fullName }}</p>
+        <p class="small text-body-secondary mb-1 text-truncate">{{ user()?.email }}</p>
+        <span class="badge badge-soft-primary">{{ roleLabel() }}</span>
+      </div>
+    </div>
+
+    <div class="p-2">
+      <a routerLink="/profile" class="user-menu-item" role="menuitem" (click)="close()">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+        Editar perfil
+      </a>
+
+      <hr class="user-menu-divider" />
+
+      <button
+        type="button"
+        class="user-menu-item user-menu-item-danger"
+        role="menuitem"
+        (click)="logout()"
+      >
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        Cerrar sesión
+      </button>
+    </div>
+  </div>
+}

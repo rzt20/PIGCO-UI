@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.card-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stat-card-text {
+  min-width: 0;
+}
+
+.stat-card-label {
+  margin: 0 0 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+
+.stat-card-value {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-card-hint {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+
+@each $tone in (primary, secondary, success, info, warning, danger, accent) {
+  .stat-card-hint-#{$tone} {
+    color: var(--bs-#{$tone}-text-emphasis);
+  }
+}

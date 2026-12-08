@@ -1,0 +1,200 @@
+// Pantallas de acceso (Iniciar sesión y Cambiar contraseña).
+//
+// Misma identidad que el interior de la aplicación: fondo oscuro del menú
+// lateral ($pigco-sidebar) y acento ámbar ($pigco-accent) del logo/indicador
+// del sidebar. Solo se usan colores ya definidos en el sistema.
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background-color: $pigco-sidebar;
+  // Halos suaves solo con el ámbar del sistema: dan profundidad sin salir de la paleta.
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba($pigco-accent, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 88%, rgba($pigco-accent, 0.1), transparent 48%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  background-color: $pigco-white;
+  border-top: 4px solid $pigco-accent;
+  border-radius: $pigco-radius-xl;
+  box-shadow: 0 1.5rem 3.5rem rgba(0, 0, 0, 0.35);
+}
+
+.login-header {
+  padding: 2.25rem 2rem 1.75rem;
+  text-align: center;
+  border-bottom: 1px solid $pigco-border;
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    color: $pigco-sidebar;
+    background-color: $pigco-accent;
+    border-radius: $pigco-radius-lg;
+    box-shadow: 0 0.5rem 1.25rem rgba($pigco-accent, 0.35);
+
+    i {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+  }
+
+  h1 {
+    margin-bottom: 0.5rem;
+    color: $pigco-dark;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  p {
+    max-width: 320px;
+    margin: 0 auto;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+.login-content {
+  padding: 2rem;
+
+  h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .login-subtitle {
+    margin-bottom: 1.75rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.9rem;
+  }
+
+  .form-label {
+    font-weight: 600;
+  }
+
+  .input-group {
+    .input-group-text {
+      min-width: 46px;
+      justify-content: center;
+      color: var(--bs-secondary-color);
+      background-color: $pigco-light;
+
+      i {
+        font-size: 1rem;
+      }
+    }
+
+    .form-control {
+      min-height: 46px;
+    }
+
+    .btn {
+      min-width: 46px;
+    }
+
+    // El icono del campo se ilumina junto con el campo enfocado.
+    &:focus-within .input-group-text {
+      color: $pigco-primary;
+    }
+  }
+
+  // Campo con error: el icono del grupo también se marca, no solo el borde del input.
+  .input-group:has(.is-invalid) .input-group-text {
+    color: var(--bs-danger);
+    border-color: var(--bs-danger);
+  }
+
+  // Mensajes bajo el campo: icono + texto (el color no es la única señal del error).
+  .field-error,
+  .field-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+
+    .bi {
+      margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+  }
+
+  .field-error {
+    color: var(--bs-danger);
+  }
+
+  .field-hint {
+    color: var(--bs-warning-text-emphasis);
+  }
+
+  .login-button {
+    min-height: 46px;
+    font-weight: 600;
+    border-radius: $pigco-radius;
+  }
+}
+
+.login-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  color: var(--bs-secondary-color);
+  background-color: $pigco-light;
+  border-top: 1px solid $pigco-border;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .login-header,
+  .login-content {
+    padding: 1.5rem;
+  }
+
+  .login-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+// El acento ámbar del sidebar también manda en la acción principal y en el foco.
+// Solo colores ya definidos en el sistema ($pigco-accent y $pigco-sidebar).
+.login-content {
+  .input-group:focus-within .input-group-text {
+    color: $pigco-accent;
+  }
+
+  .login-button {
+    color: $pigco-sidebar;
+    background-color: $pigco-accent;
+    border-color: $pigco-accent;
+
+    // Sin cambio de color al pasar el cursor ni al presionar: se mantiene ámbar.
+    &:hover,
+    &:active {
+      color: $pigco-sidebar;
+      background-color: $pigco-accent;
+      border-color: $pigco-accent;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 0.25rem rgba($pigco-accent, 0.35);
+    }
+  }
+}

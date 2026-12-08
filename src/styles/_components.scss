@@ -1,0 +1,580 @@
+// Patrones de interfaz compartidos por todos los módulos de PIGCO.
+//
+// Se importan desde styles.scss después de Bootstrap, así que las variables
+// $pigco-* y los mapas de Bootstrap están disponibles. Cada patrón resuelve
+// algo que antes cada página repetía (con pequeñas diferencias) por su cuenta.
+
+// ---------------------------------------------------------------------------
+// Página
+// ---------------------------------------------------------------------------
+
+// Contenedor raíz de cada página: limita el ancho en monitores grandes y deja
+// el espaciado exterior al layout (antes se sumaban el padding del layout y el
+// `py-4` de cada página).
+.page {
+  width: 100%;
+  max-width: $pigco-content-max-width;
+  margin-inline: auto;
+}
+
+// Encabezado de una sección dentro de la página: título + contador/acciones.
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+
+  > h3,
+  > h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+}
+
+.section-count {
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+// Permite que el texto se recorte (text-truncate) dentro de un contenedor flex.
+.min-w-0 {
+  min-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tarjetas
+// ---------------------------------------------------------------------------
+
+.card {
+  box-shadow: $pigco-shadow-sm;
+}
+
+// Tarjeta de un elemento de una colección (empleado, solicitud, documento...).
+// No es un enlace, así que no "salta" al pasar el cursor: solo se resalta.
+.item-card {
+  transition:
+    border-color $pigco-transition,
+    box-shadow $pigco-transition;
+
+  &:hover {
+    border-color: rgba($pigco-primary, 0.28);
+    box-shadow: $pigco-shadow;
+  }
+}
+
+// Tarjeta que es en sí misma un enlace: el desplazamiento comunica que es clicable.
+.card-link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform $pigco-transition,
+    border-color $pigco-transition,
+    box-shadow $pigco-transition;
+
+  &:hover {
+    color: inherit;
+    transform: translateY(-2px);
+    border-color: rgba($pigco-primary, 0.35);
+    box-shadow: $pigco-shadow;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+  }
+}
+
+// Pie de acciones de una tarjeta de colección.
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-border-color);
+
+  > .btn {
+    flex: 1 1 0;
+    white-space: nowrap;
+  }
+}
+
+// Lista de datos con icono (correo, departamento, teléfono...).
+.meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bi {
+    flex-shrink: 0;
+    color: var(--bs-secondary-color);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Icono con fondo suave (tarjetas de resumen, módulos, actividad, listas)
+// ---------------------------------------------------------------------------
+
+.icon-chip {
+  --chip-size: 2.75rem;
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--chip-size);
+  height: var(--chip-size);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--chip-fg, var(--bs-primary));
+  background-color: var(--chip-bg, var(--bs-primary-bg-subtle));
+  border-radius: $pigco-radius-lg;
+}
+
+.icon-chip-sm {
+  --chip-size: 2.25rem;
+
+  font-size: 1rem;
+  border-radius: $pigco-radius;
+}
+
+.icon-chip-lg {
+  --chip-size: 3.5rem;
+
+  font-size: 1.6rem;
+}
+
+// Éxito y peligro tienen buen contraste sobre su versión suave; para primario,
+// advertencia, información y acento (tonos claros) se usa el tono "emphasis"
+// (el naranja, el amarillo y el celeste puros no se distinguen bien sobre fondo claro).
+$pigco-chip-tones: (
+  'primary': var(--bs-primary-text-emphasis),
+  'secondary': var(--bs-secondary),
+  'success': var(--bs-success),
+  'danger': var(--bs-danger),
+  'info': var(--bs-info-text-emphasis),
+  'warning': var(--bs-warning-text-emphasis),
+  'accent': var(--bs-accent-text-emphasis),
+);
+
+@each $tone, $fg in $pigco-chip-tones {
+  .icon-chip-#{$tone} {
+    --chip-fg: #{$fg};
+    --chip-bg: var(--bs-#{$tone}-bg-subtle);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Insignias de estado (fondo suave + texto oscuro: legibles y menos ruidosas)
+// ---------------------------------------------------------------------------
+
+@each $tone in (primary, secondary, success, info, warning, danger, accent) {
+  .badge-soft-#{$tone} {
+    color: var(--bs-#{$tone}-text-emphasis);
+    background-color: var(--bs-#{$tone}-bg-subtle);
+    border: 1px solid var(--bs-#{$tone}-border-subtle);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Botones "suaves" (mismo lenguaje de color que badge-soft-*, pero clicables:
+// acciones rápidas de una fila, como aprobar/rechazar o unirse a un evento).
+// ---------------------------------------------------------------------------
+
+@each $tone in (primary, secondary, success, info, warning, danger, accent) {
+  .btn-soft-#{$tone} {
+    color: var(--bs-#{$tone}-text-emphasis);
+    background-color: var(--bs-#{$tone}-bg-subtle);
+    border: 1px solid var(--bs-#{$tone}-border-subtle);
+    border-radius: 50rem;
+
+    &:hover:not(:disabled),
+    &:focus-visible:not(:disabled) {
+      color: var(--bs-#{$tone}-text-emphasis);
+      background-color: var(--bs-#{$tone}-border-subtle);
+      border-color: var(--bs-#{$tone}-text-emphasis);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Datos clave/valor en modales de detalle
+// ---------------------------------------------------------------------------
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+}
+
+.detail-item-full {
+  grid-column: 1 / -1;
+}
+
+.detail-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.detail-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// ---------------------------------------------------------------------------
+// Filtros y paginación
+// ---------------------------------------------------------------------------
+
+.filter-bar .form-label {
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.pager-status {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+// Modificador de .pager: agrupa los controles al centro en vez de separarlos a los bordes.
+.pager-centered {
+  justify-content: center;
+}
+
+// ---------------------------------------------------------------------------
+// Pestañas con borde inferior (filtrar por estado/categoría dentro de una lista).
+// ---------------------------------------------------------------------------
+
+.tabs-underline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.tab-underline-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 0.1rem;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+  transition:
+    color $pigco-transition,
+    border-color $pigco-transition;
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+
+  &.active {
+    color: var(--bs-primary);
+    border-bottom-color: var(--bs-primary);
+  }
+}
+
+.tab-underline-count {
+  padding: 0.05rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--bs-body-color);
+  background-color: var(--bs-tertiary-bg);
+  border-radius: 50rem;
+}
+
+.tab-underline-item.active .tab-underline-count {
+  color: var(--bs-primary-text-emphasis);
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+// ---------------------------------------------------------------------------
+// Alertas
+// ---------------------------------------------------------------------------
+
+// Mensajes de página: icono alineado con la primera línea de texto.
+.alert-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+
+  > .bi {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  > .alert-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  > .btn,
+  > .btn-close {
+    flex-shrink: 0;
+  }
+
+  > .btn-close {
+    padding: 0.35rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Formularios
+// ---------------------------------------------------------------------------
+
+// Color de los controles nativos (checkbox, radio, range): sigue la marca en
+// vez del azul por defecto del sistema. `accent-color` se hereda, así que
+// basta con declararlo una vez en la raíz. No afecta el listado desplegable
+// de <select>, que es una ventana nativa del sistema/navegador.
+:root {
+  accent-color: $pigco-primary;
+}
+
+// El listado desplegable de <select> es una ventana nativa que Chrome/Edge y
+// Safari no permiten recolorear con CSS (el resaltado seguirá en el azul del
+// sistema ahí); solo Firefox respeta el color de <option>, así que lo
+// alineamos con la marca donde sí es posible.
+.form-select option:checked {
+  background-color: $pigco-primary;
+  color: var(--bs-white);
+}
+
+.required-mark {
+  margin-left: 0.15rem;
+  color: var(--bs-danger);
+}
+
+// Contenedor seleccionable con scroll (lista de participantes, etc.).
+.scroll-panel {
+  max-height: 14rem;
+  overflow-y: auto;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: $pigco-radius;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card,
+  .card-link {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Encabezado: botones de icono y paneles desplegables (campana, menú de usuario)
+// ---------------------------------------------------------------------------
+
+.header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.2rem;
+  color: var(--bs-secondary-color);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition:
+    background-color $pigco-transition,
+    color $pigco-transition;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    color: var(--bs-primary);
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--bs-border-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+}
+
+.header-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1035;
+  overflow: hidden;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: $pigco-radius-lg;
+  box-shadow: $pigco-shadow-lg;
+  animation: header-dropdown-in 0.14s ease-out;
+}
+
+.header-dropdown-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.header-dropdown-foot {
+  display: block;
+  padding: 0.7rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  background-color: var(--bs-tertiary-bg);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes header-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-dropdown {
+    animation: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Listas agrupadas por estado (Empleados: activos/inactivos; Incorporación:
+// pendientes/en progreso/completados). Cada grupo lleva título, color y conteo.
+// ---------------------------------------------------------------------------
+
+.status-group + .status-group {
+  margin-top: 2rem;
+}
+
+.status-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.status-group-count {
+  padding: 0.05rem 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  color: var(--bs-body-color);
+  background-color: var(--bs-tertiary-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50rem;
+}
+
+.status-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex-shrink: 0;
+  background-color: var(--status-color, var(--bs-secondary));
+  border-radius: 50%;
+}
+
+@each $tone in (primary, secondary, success, info, warning, danger, accent) {
+  .status-dot-#{$tone} {
+    --status-color: var(--bs-#{$tone});
+  }
+}
+
+// Tarjeta de resumen que además filtra la lista (Solicitudes de Capital Humano (CCHH)).
+// A diferencia de las informativas, sí reacciona al cursor porque es un botón.
+.stat-filter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: $pigco-radius-lg;
+
+  .card {
+    transition:
+      transform $pigco-transition,
+      border-color $pigco-transition,
+      box-shadow $pigco-transition;
+  }
+
+  &:hover .card {
+    transform: translateY(-2px);
+    border-color: rgba($pigco-primary, 0.35);
+    box-shadow: $pigco-shadow;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 3px;
+  }
+
+  // Filtro activo: borde primario marcado (el texto "Filtrando la lista" lo confirma).
+  &[aria-pressed='true'] .card {
+    border-color: var(--bs-primary);
+    box-shadow:
+      0 0 0 1px var(--bs-primary),
+      $pigco-shadow-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-filter .card {
+    transition: none;
+  }
+
+  .stat-filter:hover .card {
+    transform: none;
+  }
+}

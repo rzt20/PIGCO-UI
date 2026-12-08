@@ -1,0 +1,284 @@
+<div class="page">
+  <app-page-header title="Editar perfil" subtitle="Actualiza tu nombre y tu foto de perfil." />
+
+  @if (feedback(); as notice) {
+    <div
+      class="alert alert-inline align-items-center mb-4"
+      [class]="notice.alertClass"
+      [attr.role]="notice.role"
+    >
+      <i class="bi" [class]="notice.icon" aria-hidden="true"></i>
+      <span class="alert-text">{{ notice.message }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="dismissFeedback()"
+      ></button>
+    </div>
+  }
+
+  <!-- Un solo input de archivo: lo abren el botón de la cámara y la zona de carga. -->
+  <input
+    #fileInput
+    id="profile-avatar-input"
+    type="file"
+    class="visually-hidden"
+    accept="image/jpeg,image/png,image/webp"
+    [disabled]="isSavingPhoto()"
+    (change)="onFileSelected($event)"
+  />
+
+  <div class="row g-4 align-items-start">
+    <!-- Resumen: portada con los colores de la barra lateral y la foto superpuesta. -->
+    <div class="col-12 col-lg-4">
+      <section class="card profile-card" aria-label="Resumen del perfil">
+        <div class="profile-cover" aria-hidden="true"></div>
+
+        <div class="card-body text-center pt-0">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" [class.is-preview]="previewUrl()">
+              @if (displayedAvatar(); as src) {
+                <img [src]="src" [alt]="avatarAlt()" />
+              } @else {
+                <span aria-hidden="true">{{ initials() }}</span>
+              }
+
+              @if (isSavingPhoto()) {
+                <div class="profile-avatar-overlay">
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                </div>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="profile-avatar-edit"
+              title="Cambiar foto"
+              aria-label="Cambiar foto de perfil"
+              [disabled]="isSavingPhoto()"
+              (click)="fileInput.click()"
+            >
+              <i class="bi bi-camera-fill" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <h2 class="h5 mb-1 text-truncate">{{ user()?.fullName }}</h2>
+          <p class="text-body-secondary small mb-2 text-truncate">{{ user()?.email }}</p>
+          <span class="badge badge-soft-primary">{{ roleLabel() }}</span>
+
+          @if (previewUrl()) {
+            <p class="profile-preview-hint">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+              Vista previa sin guardar
+            </p>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+      <!-- Datos de la cuenta: el nombre se edita con el lápiz; correo y rol son de solo lectura. -->
+      <section class="card" aria-labelledby="profile-info-title">
+        <div class="card-body">
+          <h2 id="profile-info-title" class="h6 mb-3">Información de la cuenta</h2>
+
+          <dl class="profile-fields">
+            <div class="profile-field profile-field-full">
+              <dt>Nombre completo</dt>
+              <dd>
+                @if (isEditingName()) {
+                  <div class="profile-name-form" role="group" aria-label="Editar nombre completo">
+                    <input
+                      type="text"
+                      class="form-control"
+                      aria-label="Nombre completo"
+                      autocomplete="name"
+                      [maxlength]="maxNameLength"
+                      [formControl]="nameControl"
+                      (keydown.escape)="cancelEditingName()"
+                      (keydown.enter)="saveName()"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary"
+                      [disabled]="isSavingName()"
+                      (click)="cancelEditingName()"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      [disabled]="!canSaveName()"
+                      (click)="saveName()"
+                    >
+                      @if (isSavingName()) {
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                          aria-hidden="true"
+                        ></span>
+                      }
+                      Guardar
+                    </button>
+                  </div>
+                } @else {
+                  <span>{{ user()?.fullName }}</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-link profile-edit-link"
+                    aria-label="Editar nombre completo"
+                    (click)="startEditingName()"
+                  >
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    Editar
+                  </button>
+                }
+              </dd>
+            </div>
+            <div class="profile-field">
+              <dt>Correo electrónico</dt>
+              <dd>
+                {{ user()?.email }}
+                <i
+                  class="bi bi-lock-fill profile-lock"
+                  title="No editable"
+                  aria-label="No editable"
+                ></i>
+              </dd>
+            </div>
+            <div class="profile-field">
+              <dt>Rol</dt>
+              <dd>
+                {{ roleLabel() }}
+                <i
+                  class="bi bi-lock-fill profile-lock"
+                  title="No editable"
+                  aria-label="No editable"
+                ></i>
+              </dd>
+            </div>
+          </dl>
+
+          <p class="profile-footnote">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Tu correo y tu rol los administra Capital Humano (CCHH). Si necesitas cambiarlos,
+            contáctalos.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="profile-avatar-title">
+        <div class="card-body">
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+            <div>
+              <h2 id="profile-avatar-title" class="h6 mb-1">Foto de perfil</h2>
+              <p class="small text-body-secondary mb-0">
+                Se mostrará en el encabezado y junto a tu nombre en toda la aplicación.
+              </p>
+            </div>
+
+            @if (canRemoveAvatar()) {
+              @if (confirmingRemoval()) {
+                <div class="d-flex align-items-center gap-2">
+                  <span class="small text-body-secondary">¿Quitar la foto?</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    [disabled]="isSavingPhoto()"
+                    (click)="confirmingRemoval.set(false)"
+                  >
+                    No
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    [disabled]="isSavingPhoto()"
+                    (click)="removeAvatar()"
+                  >
+                    Sí, quitar
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link text-danger text-decoration-none px-0"
+                  [disabled]="isSavingPhoto()"
+                  (click)="confirmingRemoval.set(true)"
+                >
+                  <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                  Quitar foto
+                </button>
+              }
+            }
+          </div>
+
+          @if (selectedFile(); as file) {
+            <div class="profile-file">
+              <span class="profile-file-thumb" aria-hidden="true">
+                <img [src]="previewUrl()" alt="" />
+              </span>
+              <div class="min-w-0 flex-grow-1">
+                <p class="fw-semibold small mb-0 text-truncate">{{ file.name }}</p>
+                <p class="small text-body-secondary mb-0">{{ formatSize(file.size) }}</p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-link text-decoration-none"
+                [disabled]="isSavingPhoto()"
+                (click)="fileInput.click()"
+              >
+                Elegir otra
+              </button>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-end mt-3">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [disabled]="isSavingPhoto()"
+                (click)="cancelSelection()"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="isSavingPhoto()"
+                (click)="saveAvatar()"
+              >
+                @if (isSavingPhoto()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Guardando…
+                } @else {
+                  <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
+                  Guardar foto
+                }
+              </button>
+            </div>
+          } @else {
+            <label
+              for="profile-avatar-input"
+              class="profile-dropzone"
+              [class.is-dragging]="isDragging()"
+              [class.is-disabled]="isSavingPhoto()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+            >
+              <span class="profile-dropzone-icon" aria-hidden="true">
+                <i class="bi bi-cloud-arrow-up"></i>
+              </span>
+              <span class="fw-semibold">
+                Arrastra una imagen aquí o <span class="profile-dropzone-link">selecciónala</span>
+              </span>
+              <span class="small text-body-secondary">
+                JPG, PNG o WebP · máximo {{ maxSizeMb }} MB · se recomienda una imagen cuadrada
+              </span>
+            </label>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

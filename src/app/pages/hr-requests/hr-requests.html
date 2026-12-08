@@ -1,0 +1,632 @@
+<div class="page">
+  <app-page-header
+    title="Solicitudes de Capital Humano (CCHH)"
+    subtitle="Gestión de solicitudes de vacaciones y permisos de los empleados."
+  >
+    @if (canCreate) {
+      <button type="button" class="btn btn-success" (click)="openForm()">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+        Nueva solicitud
+      </button>
+    }
+  </app-page-header>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="successMessage.set('')"
+      ></button>
+    </div>
+  }
+
+  @if (pageError()) {
+    <div class="alert alert-danger alert-inline align-items-center" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ actionError() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="actionError.set('')"
+      ></button>
+    </div>
+  }
+
+  <!-- Create request modal -->
+  @if (showForm()) {
+    <div
+      class="modal fade show d-block hr-request-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="request-modal-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title h5 fw-semibold" id="request-modal-title">
+              <i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>
+              Nueva solicitud
+            </h3>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeForm()"
+              [disabled]="isSaving()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <form [formGroup]="requestForm" (ngSubmit)="submitRequest()" novalidate>
+              <div class="mb-3">
+                <label for="request-type" class="form-label">
+                  Tipo de solicitud<span class="required-mark">*</span>
+                </label>
+
+                <select id="request-type" class="form-select" formControlName="type">
+                  @for (type of typeOptions; track type) {
+                    <option [value]="type">{{ getTypeLabel(type) }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="request-start-date" class="form-label">
+                    Desde<span class="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="request-start-date"
+                    type="date"
+                    class="form-control"
+                    formControlName="startDate"
+                    [min]="minDate()"
+                    [class.is-invalid]="startDateError"
+                  />
+
+                  @if (startDateError) {
+                    <small class="text-danger d-block mt-1">{{ startDateError }}</small>
+                  }
+                </div>
+
+                <div class="col-sm-6">
+                  <label for="request-end-date" class="form-label">
+                    Hasta<span class="required-mark">*</span>
+                  </label>
+
+                  <input
+                    id="request-end-date"
+                    type="date"
+                    class="form-control"
+                    formControlName="endDate"
+                    [min]="minEndDate()"
+                    [class.is-invalid]="endDateError"
+                  />
+
+                  @if (endDateError) {
+                    <small class="text-danger d-block mt-1">{{ endDateError }}</small>
+                  }
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="request-description" class="form-label">
+                  Descripción<span class="required-mark">*</span>
+                </label>
+
+                <textarea
+                  id="request-description"
+                  class="form-control"
+                  rows="4"
+                  formControlName="description"
+                  [class.is-invalid]="descriptionError"
+                  placeholder="Indica el motivo de tu solicitud"
+                ></textarea>
+
+                @if (descriptionError) {
+                  <small class="text-danger d-block mt-1">{{ descriptionError }}</small>
+                }
+              </div>
+
+              @if (actionError()) {
+                <div class="alert alert-danger alert-inline mb-0" role="alert">
+                  <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                  <span class="alert-text">{{ actionError() }}</span>
+                </div>
+              }
+
+              <div class="d-flex justify-content-end gap-2 mt-4">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary"
+                  (click)="closeForm()"
+                  [disabled]="isSaving()"
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-success"
+                  [disabled]="isRequestSubmitDisabled()"
+                >
+                  @if (isSaving()) {
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                    Guardando...
+                  } @else {
+                    <i class="bi bi-send me-2" aria-hidden="true"></i>
+                    Enviar solicitud
+                  }
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show hr-request-modal-backdrop"></div>
+  }
+
+  <!-- Summary: cada tarjeta filtra la lista por su estado ("Total" quita el filtro). -->
+  <section class="row g-3 mb-4" aria-label="Filtrar solicitudes por estado">
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="stat-filter"
+        [attr.aria-pressed]="isStatusFilter('')"
+        (click)="filterByStatus('')"
+      >
+        <app-stat-card
+          label="Total de solicitudes"
+          [value]="summary().total"
+          icon="bi-inbox"
+          [hint]="getStatusFilterHint('')"
+        />
+      </button>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="stat-filter"
+        [attr.aria-pressed]="isStatusFilter('PENDING')"
+        (click)="filterByStatus('PENDING')"
+      >
+        <app-stat-card
+          label="Pendientes"
+          [value]="summary().pending"
+          icon="bi-hourglass-split"
+          tone="warning"
+          [hint]="getStatusFilterHint('PENDING')"
+        />
+      </button>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="stat-filter"
+        [attr.aria-pressed]="isStatusFilter('APPROVED')"
+        (click)="filterByStatus('APPROVED')"
+      >
+        <app-stat-card
+          label="Aprobadas"
+          [value]="summary().approved"
+          icon="bi-check-circle"
+          tone="success"
+          [hint]="getStatusFilterHint('APPROVED')"
+        />
+      </button>
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="stat-filter"
+        [attr.aria-pressed]="isStatusFilter('REJECTED')"
+        (click)="filterByStatus('REJECTED')"
+      >
+        <app-stat-card
+          label="Rechazadas"
+          [value]="summary().rejected"
+          icon="bi-x-circle"
+          tone="danger"
+          [hint]="getStatusFilterHint('REJECTED')"
+        />
+      </button>
+    </div>
+  </section>
+
+  <!-- Requests -->
+  <section aria-labelledby="requests-list-title">
+    <div class="section-heading">
+      <h3 id="requests-list-title">Solicitudes</h3>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <label class="visually-hidden" for="type-filter">Tipo de solicitud</label>
+        <select
+          #typeSelect
+          id="type-filter"
+          class="form-select form-select-sm w-auto"
+          [value]="typeFilter()"
+          (change)="onTypeFilterChange(typeSelect.value)"
+        >
+          <option value="">Todos los tipos</option>
+          @for (type of typeOptions; track type) {
+            <option [value]="type">{{ getTypeLabel(type) }}</option>
+          }
+        </select>
+
+        <label class="visually-hidden" for="sort-filter">Orden por fecha de envío</label>
+        <select
+          #sortSelect
+          id="sort-filter"
+          class="form-select form-select-sm w-auto"
+          [value]="sortDirection()"
+          (change)="onSortChange(sortSelect.value)"
+        >
+          <option value="DESC">Más recientes</option>
+          <option value="ASC">Más antiguas</option>
+        </select>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="!hasActiveFilters()"
+          (click)="resetFilters()"
+        >
+          Restablecer filtros
+        </button>
+      </div>
+    </div>
+
+    @if (loadError()) {
+      <div class="alert alert-danger alert-inline align-items-center" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <span class="alert-text">{{ loadError() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadRequests()">
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @if (hasRequests()) {
+      <span class="visually-hidden" role="status" aria-live="polite">
+        @if (isLoading()) {
+          Actualizando la lista de solicitudes…
+        } @else {
+          {{ requests().length }} solicitudes mostradas.
+        }
+      </span>
+
+      <div
+        class="table-responsive requests-table-wrap"
+        [class.is-loading]="isLoading()"
+        [attr.aria-busy]="isLoading()"
+      >
+        <table class="table table-hover requests-table align-middle">
+          <caption class="visually-hidden">
+            Solicitudes de vacaciones y permisos de los empleados
+          </caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Solicitante</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Período</th>
+              <th scope="col">Enviada</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (request of requests(); track request.id) {
+              <tr class="request-row">
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    @if (request.employee) {
+                      <span class="request-avatar" aria-hidden="true">
+                        {{ getInitials(request.employee.fullName) }}
+                      </span>
+                      <span class="request-name">{{ request.employee.fullName }}</span>
+                    } @else {
+                      <span class="request-avatar request-avatar-neutral" aria-hidden="true">
+                        <i class="bi bi-person"></i>
+                      </span>
+                      <span class="request-name">{{ getTypeLabel(request.type) }}</span>
+                    }
+                  </div>
+                </td>
+
+                <td>{{ getTypeLabel(request.type) }}</td>
+
+                <td class="text-nowrap">
+                  @if (formatPeriod(request)) {
+                    <span class="request-period">
+                      <i class="bi bi-calendar-range me-1" aria-hidden="true"></i>
+                      {{ formatPeriod(request) }}
+                    </span>
+                  }
+                </td>
+
+                <td class="text-nowrap">{{ formatSentDate(request.createdAt) }}</td>
+
+                <td>
+                  <span class="badge" [ngClass]="getStatusClasses(request.status)">
+                    {{ getStatusLabel(request.status) }}
+                  </span>
+                </td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="request-link"
+                    [attr.aria-label]="getDetailAriaLabel(request)"
+                    (click)="viewRequest(request)"
+                  >
+                    Ver detalle
+                    <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (isLoading()) {
+      <app-loading-state message="Cargando solicitudes..." />
+    } @else if (!loadError()) {
+      @if (hasActiveFilters()) {
+        <app-empty-state
+          icon="bi-funnel"
+          title="Ninguna solicitud coincide con los filtros"
+          description="Prueba con otro filtro o restablece los filtros desde el botón sobre la lista."
+        >
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+            Quitar filtros
+          </button>
+        </app-empty-state>
+      } @else {
+        <app-empty-state
+          icon="bi-file-earmark-text"
+          title="Todavía no hay solicitudes"
+          [description]="
+            canCreate
+              ? 'Cuando necesites vacaciones o un permiso, crea una nueva solicitud.'
+              : 'Aquí aparecerán las solicitudes de los empleados.'
+          "
+        >
+          @if (canCreate) {
+            <button type="button" class="btn btn-success btn-sm" (click)="openForm()">
+              <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+              Nueva solicitud
+            </button>
+          }
+        </app-empty-state>
+      }
+    }
+
+    @if (hasPagination()) {
+      <nav class="pager pager-centered" aria-label="Paginación">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isFirstPage()"
+          (click)="previousPage()"
+        >
+          <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+          Anterior
+        </button>
+
+        <span class="pager-status" aria-live="polite">
+          Página {{ currentPageNumber() }} de {{ totalPages() }}
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isLastPage()"
+          (click)="nextPage()"
+        >
+          Siguiente
+          <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+        </button>
+      </nav>
+    }
+  </section>
+
+  <!-- Request detail modal -->
+  @if (selectedRequest(); as request) {
+    <div
+      class="modal fade show d-block hr-request-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="request-detail-modal-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title h5 fw-semibold" id="request-detail-modal-title">
+              <i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>
+              Detalle de la solicitud
+            </h3>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeDetail()"
+              [disabled]="isSaving()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+              <h4 class="h6 fw-semibold mb-0 d-flex align-items-center gap-2">
+                <span class="icon-chip icon-chip-sm icon-chip-primary" aria-hidden="true">
+                  <i class="bi" [class]="getTypeIcon(request.type)"></i>
+                </span>
+                {{ getTypeLabel(request.type) }}
+              </h4>
+
+              <span class="badge border" [ngClass]="getStatusClasses(request.status)">
+                {{ getStatusLabel(request.status) }}
+              </span>
+            </div>
+
+            <dl class="detail-grid">
+              <div class="detail-item-full">
+                <dt class="detail-label">Descripción</dt>
+                <dd class="detail-value">{{ request.description }}</dd>
+              </div>
+
+              @if (request.employee) {
+                <div>
+                  <dt class="detail-label">Solicitante</dt>
+                  <dd class="detail-value">
+                    {{ request.employee.fullName }}
+                    <span class="d-block text-body-secondary small">
+                      {{ request.employee.email }}
+                    </span>
+                  </dd>
+                </div>
+
+                <div>
+                  <dt class="detail-label">Puesto y departamento</dt>
+                  <dd class="detail-value">
+                    {{ getPosition(request.employee.position) }}
+                    <span class="d-block text-body-secondary small">
+                      {{ getDepartment(request.employee.department) }}
+                    </span>
+                  </dd>
+                </div>
+              }
+
+              @if (formatPeriod(request)) {
+                <div>
+                  <dt class="detail-label">Período solicitado</dt>
+                  <dd class="detail-value">{{ formatPeriod(request) }}</dd>
+                </div>
+              }
+
+              <div>
+                <dt class="detail-label">Fecha de envío</dt>
+                <dd class="detail-value">{{ formatDate(request.createdAt) }}</dd>
+              </div>
+
+              @if (request.updatedAt) {
+                <div>
+                  <dt class="detail-label">Última actualización</dt>
+                  <dd class="detail-value">{{ formatDate(request.updatedAt) }}</dd>
+                </div>
+              }
+
+              @if (request.approvedBy) {
+                <div>
+                  <dt class="detail-label">Resuelta por</dt>
+                  <dd class="detail-value">
+                    {{ request.approvedBy.fullName }}
+                    <span class="d-block text-body-secondary small">
+                      {{ getRoleLabel(request.approvedBy.role) }}
+                    </span>
+                  </dd>
+                </div>
+              }
+
+              @if (request.response) {
+                <div class="detail-item-full">
+                  <dt class="detail-label">Respuesta de Capital Humano (CCHH)</dt>
+                  <dd class="detail-value response-box">{{ request.response }}</dd>
+                </div>
+              }
+            </dl>
+
+            @if (actionError()) {
+              <div class="alert alert-danger alert-inline mt-3 mb-0" role="alert">
+                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                <span class="alert-text">{{ actionError() }}</span>
+              </div>
+            }
+
+            @if (canDecideSelected()) {
+              <div class="border-top mt-4 pt-3">
+                <label for="decision-response" class="form-label">
+                  Respuesta <span class="fw-normal text-body-secondary">(opcional)</span>
+                </label>
+                <textarea
+                  id="decision-response"
+                  class="form-control"
+                  rows="2"
+                  [formControl]="decisionResponse"
+                  placeholder="Agrega un comentario para el solicitante"
+                ></textarea>
+              </div>
+            }
+          </div>
+
+          @if (canDecideSelected()) {
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary me-auto"
+                [disabled]="isSaving()"
+                (click)="closeDetail()"
+              >
+                Cerrar
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                [disabled]="isSaving()"
+                (click)="decide('reject')"
+              >
+                @if (isRejecting()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                } @else {
+                  <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                }
+                Rechazar
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-success"
+                [disabled]="isSaving()"
+                (click)="decide('approve')"
+              >
+                @if (isApproving()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                } @else {
+                  <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
+                }
+                Aprobar
+              </button>
+            </div>
+          } @else {
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" (click)="closeDetail()">
+                Cerrar
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop fade show hr-request-modal-backdrop"></div>
+  }
+</div>

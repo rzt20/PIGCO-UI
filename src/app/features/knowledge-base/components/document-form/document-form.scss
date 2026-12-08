@@ -1,0 +1,25 @@
+// El input nativo se oculta para mostrar una etiqueta en español: "Choose File"
+// y "No file chosen" dependen del idioma del navegador y no se pueden traducir.
+// Bootstrap ya da el cursor y el estilo del botón; solo falta el foco de teclado.
+input[type='file']:focus-visible + label {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+// Verde vivo de referencia ("Nuevo empleado"): --kb-lime la define el host de
+// knowledge-base.scss y se hereda hasta aquí porque es una variable CSS, no un
+// selector (el encapsulado de Angular no comparte selectores entre componentes).
+.btn-success {
+  --bs-btn-color: #000;
+  --bs-btn-bg: var(--kb-lime);
+  --bs-btn-border-color: var(--kb-lime);
+  --bs-btn-hover-color: #000;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--kb-lime) 85%, black);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--kb-lime) 80%, black);
+  --bs-btn-active-color: #000;
+  --bs-btn-active-bg: color-mix(in srgb, var(--kb-lime) 80%, black);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--kb-lime) 75%, black);
+  --bs-btn-disabled-color: #000;
+  --bs-btn-disabled-bg: var(--kb-lime);
+  --bs-btn-disabled-border-color: var(--kb-lime);
+}

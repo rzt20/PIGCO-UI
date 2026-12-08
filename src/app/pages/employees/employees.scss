@@ -1,0 +1,175 @@
+@use 'sass:color';
+
+// Paleta ámbar de la pantalla de Empleados (referencia de Figma): pestaña
+// activa, badge de rol "Colaborador" y chip de filtro activo. Solo se
+// remapea `primary`; el resto de tonos (para los badges de departamento)
+// conserva la paleta global.
+.employees-page {
+  --bs-primary: #b57203;
+  --bs-primary-rgb: 181, 114, 3;
+  --bs-primary-text-emphasis: #975505;
+  --bs-primary-bg-subtle: #fff2dc;
+  --bs-primary-border-subtle: #fbd9a2;
+}
+
+$employees-success: #31ca0b;
+
+.employees-page .btn-success {
+  --bs-btn-bg: #{$employees-success};
+  --bs-btn-border-color: #{$employees-success};
+  --bs-btn-hover-bg: #{color.scale($employees-success, $lightness: -10%)};
+  --bs-btn-hover-border-color: #{color.scale($employees-success, $lightness: -10%)};
+  --bs-btn-active-bg: #{color.scale($employees-success, $lightness: -15%)};
+  --bs-btn-active-border-color: #{color.scale($employees-success, $lightness: -15%)};
+  --bs-btn-disabled-bg: #{$employees-success};
+  --bs-btn-disabled-border-color: #{$employees-success};
+}
+
+// El modal de "Registrar empleado" es una acción de alta, así que su barra
+// superior va en verde en vez del ámbar que usa el resto de la pantalla.
+.employee-modal-create.modal-content {
+  border-top-color: $employees-success;
+}
+
+// Los modales se elevan por encima de la barra lateral y de cualquier otro
+// elemento con z-index de Bootstrap (backdrop 1050 / modal 1055).
+.modal-backdrop.employee-modal-backdrop {
+  z-index: 1060;
+}
+
+.modal.employee-modal {
+  z-index: 1065;
+}
+
+// ---------------------------------------------------------------------------
+// Barra de herramientas: búsqueda, filtros, orden y alternancia de vista.
+// ---------------------------------------------------------------------------
+
+.employee-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.employee-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.employee-search {
+  position: relative;
+  flex: 1 1 16rem;
+
+  .bi-search {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: var(--bs-secondary-color);
+  }
+
+  .form-control {
+    padding-left: 2.25rem;
+  }
+}
+
+.employee-toolbar-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.employee-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.employee-filter-chip-remove {
+  display: inline-flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  line-height: 1;
+}
+
+// ---------------------------------------------------------------------------
+// Tabla de empleados
+// ---------------------------------------------------------------------------
+
+.employee-table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bs-secondary-color);
+}
+
+.employee-row-actions {
+  position: relative;
+  display: inline-flex;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.employee-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--bs-secondary-color);
+  background: none;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease;
+
+  &:hover {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+  }
+}
+
+// position: fixed porque se renderiza fuera de .table-responsive (su scroll
+// recortaría un menú posicionado como absolute dentro de la tabla).
+.employee-actions-menu {
+  position: fixed;
+  z-index: 1040;
+  min-width: 11rem;
+  padding: 0.35rem;
+  overflow: hidden;
+  background-color: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.16);
+}
+
+.employee-actions-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+
+  &:hover {
+    background-color: var(--bs-tertiary-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .employee-icon-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,597 @@
+<div class="page">
+  <app-page-header
+    title="Incorporación"
+    [subtitle]="
+      canManage
+        ? 'Gestiona los procesos de incorporación de nuevos colaboradores.'
+        : 'Consulta el estado de tu proceso de incorporación.'
+    "
+  >
+    @if (canManage) {
+      <button type="button" class="btn btn-success" (click)="openForm()">
+        <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+        Nueva incorporación
+      </button>
+    }
+  </app-page-header>
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="successMessage.set('')"
+      ></button>
+    </div>
+  }
+
+  @if (loadError()) {
+    <div class="alert alert-danger alert-inline align-items-center mb-4" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ loadError() }}</span>
+
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-sm"
+        (click)="loadProcesses()"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          Reintentando...
+        } @else {
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+          Reintentar
+        }
+      </button>
+    </div>
+  }
+
+  <!-- Modal de creación de incorporación -->
+  @if (showForm()) {
+    <div class="modal-backdrop fade show"></div>
+
+    <div
+      class="modal fade show d-block onboarding-create-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-onboarding-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title h5 fw-semibold mb-0" id="new-onboarding-title">
+              Nueva incorporación
+            </h3>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeForm()"
+              [disabled]="isSaving()"
+            ></button>
+          </div>
+
+          <form [formGroup]="onboardingForm" (ngSubmit)="submitOnboarding()" novalidate>
+            <div class="modal-body">
+              <p class="text-body-secondary small">
+                Se generará un proceso de incorporación para el colaborador seleccionado. Después
+                podrás agregarle actividades.
+              </p>
+
+              <div class="mb-3">
+                <label for="employee-id" class="form-label">
+                  Colaborador<span class="required-mark">*</span>
+                </label>
+
+                @if (isLoadingEmployees()) {
+                  <div class="d-flex align-items-center gap-2 text-body-secondary small">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    Cargando colaboradores...
+                  </div>
+                } @else {
+                  <select
+                    id="employee-id"
+                    class="form-select"
+                    formControlName="employeeId"
+                    [class.is-invalid]="employeeError"
+                  >
+                    <option value="">Selecciona un colaborador</option>
+                    @for (employee of availableEmployees(); track employee.id) {
+                      <option [value]="employee.id">{{ employee.fullName }}</option>
+                    }
+                  </select>
+                }
+
+                @if (employeeError) {
+                  <p class="text-danger small mb-0 mt-1">{{ employeeError }}</p>
+                }
+
+                @if (employeesError()) {
+                  <div
+                    class="alert alert-warning py-2 small mt-2 mb-0 d-flex justify-content-between align-items-center gap-2 flex-wrap"
+                    role="alert"
+                  >
+                    <span>{{ employeesError() }}</span>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      (click)="retryEmployees()"
+                    >
+                      Reintentar
+                    </button>
+                  </div>
+                } @else if (hasNoAvailableEmployees()) {
+                  <p class="text-body-secondary small mb-0 mt-1">
+                    No hay colaboradores disponibles para iniciar un proceso de incorporación.
+                  </p>
+                }
+              </div>
+
+              @if (actionError()) {
+                <div class="alert alert-danger alert-inline mb-0" role="alert">
+                  <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                  <span class="alert-text">{{ actionError() }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="closeForm()"
+                [disabled]="isSaving()"
+              >
+                Cancelar
+              </button>
+
+              <button type="submit" class="btn btn-success" [disabled]="isCreateDisabled()">
+                @if (isSaving()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                }
+                Guardar incorporación
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Resumen -->
+  <section class="row g-3 mb-4" aria-label="Resumen de incorporaciones">
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="Total de procesos"
+        [value]="processes().length"
+        icon="bi-clipboard-data"
+      />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="Pendientes"
+        [value]="pendingCount()"
+        icon="bi-hourglass-split"
+        tone="warning"
+      />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="En progreso"
+        [value]="inProgressCount()"
+        icon="bi-arrow-repeat"
+        tone="primary"
+      />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="Completados"
+        [value]="completedCount()"
+        icon="bi-patch-check"
+        tone="success"
+      />
+    </div>
+  </section>
+
+  <!-- Procesos -->
+  <section aria-labelledby="processes-title">
+    <div class="section-heading">
+      <h3 id="processes-title">Procesos de incorporación</h3>
+    </div>
+
+    @if (isLoading()) {
+      <app-loading-state message="Cargando procesos de incorporación..." />
+    } @else {
+      @if (isEmpty()) {
+        <app-empty-state
+          icon="bi-clipboard-x"
+          [title]="
+            canManage
+              ? 'Aún no hay procesos de incorporación registrados.'
+              : 'Aún no tienes un proceso de incorporación asignado.'
+          "
+          [description]="
+            canManage
+              ? 'Inicia un proceso para dar seguimiento a las actividades de un nuevo colaborador.'
+              : 'Cuando Capital Humano (CCHH) lo inicie, aquí verás tus actividades y tu avance.'
+          "
+        >
+          @if (canManage) {
+            <button type="button" class="btn btn-success" (click)="openForm()">
+              <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+              Nueva incorporación
+            </button>
+          }
+        </app-empty-state>
+      } @else {
+        <!-- Pestañas por estado -->
+        <nav class="tabs-underline mb-3" role="tablist" aria-label="Filtrar procesos por estado">
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('all')"
+            [attr.aria-selected]="isStatusFilter('all')"
+            (click)="setStatusFilter('all')"
+          >
+            Todos <span class="badge tab-underline-count">{{ processes().length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('PENDING')"
+            [attr.aria-selected]="isStatusFilter('PENDING')"
+            (click)="setStatusFilter('PENDING')"
+          >
+            Pendientes <span class="badge tab-underline-count">{{ pendingCount() }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('IN_PROGRESS')"
+            [attr.aria-selected]="isStatusFilter('IN_PROGRESS')"
+            (click)="setStatusFilter('IN_PROGRESS')"
+          >
+            En progreso <span class="badge tab-underline-count">{{ inProgressCount() }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('COMPLETED')"
+            [attr.aria-selected]="isStatusFilter('COMPLETED')"
+            (click)="setStatusFilter('COMPLETED')"
+          >
+            Completados <span class="badge tab-underline-count">{{ completedCount() }}</span>
+          </button>
+        </nav>
+
+        @if (hasNoFilterMatches()) {
+          <app-empty-state
+            icon="bi-funnel"
+            title="Ningún proceso coincide con ese estado"
+            description="Prueba con otra pestaña para ver los demás procesos de incorporación."
+          />
+        } @else {
+          <div class="table-responsive onboarding-table-wrap">
+            <table class="table table-hover align-middle onboarding-table">
+              <thead>
+                <tr>
+                  <th scope="col">Empleado</th>
+                  <th scope="col">Correo</th>
+                  <th scope="col">Departamento</th>
+                  <th scope="col">Progreso</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (process of filteredProcesses(); track process.id) {
+                  <tr class="process-row" (click)="openManagement(process)">
+                    <td>
+                      <app-employee-profile
+                        [fullName]="process.employeeName"
+                        [position]="process.position"
+                        [photoUrl]="process.employeeAvatarUrl"
+                        size="md"
+                      />
+                    </td>
+
+                    <td class="text-nowrap">{{ process.employeeEmail }}</td>
+
+                    <td>{{ getDepartmentLabel(process) }}</td>
+
+                    <td>
+                      <div class="onboarding-progress-cell">
+                        <progress
+                          class="onboarding-progress"
+                          [class.is-complete]="isComplete(process)"
+                          max="100"
+                          [value]="process.progress"
+                          [attr.aria-label]="getProgressLabel(process.employeeName)"
+                        ></progress>
+                        <span class="small fw-semibold">{{ process.progress }}%</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="badge" [ngClass]="getStatusClasses(process.status)">
+                        {{ getStatusLabel(process.status) }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        class="process-link"
+                        [attr.aria-label]="getDetailAriaLabel(process)"
+                        (click)="onProcessLinkClick($event, process)"
+                      >
+                        Ver detalles
+                        <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+
+    @if (hasPagination()) {
+      <nav class="pager" aria-label="Paginación">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isFirstPage()"
+          (click)="previousPage()"
+        >
+          <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+          Anterior
+        </button>
+
+        <span class="pager-status">Página {{ currentPageNumber() }} de {{ totalPages() }}</span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isLastPage()"
+          (click)="nextPage()"
+        >
+          Siguiente
+          <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+        </button>
+      </nav>
+    }
+  </section>
+
+  <!-- Modal de detalle de incorporación -->
+  @if (selectedProcess(); as process) {
+    <div class="modal-backdrop fade show"></div>
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="onboarding-detail-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title h5 fw-semibold mb-0" id="onboarding-detail-title">
+              Detalle de la incorporación
+            </h3>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeManagement()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <!-- Información del colaborador -->
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+              <div class="overflow-hidden">
+                <app-employee-profile
+                  [fullName]="process.employeeName"
+                  [position]="process.position"
+                  [photoUrl]="process.employeeAvatarUrl"
+                  size="md"
+                />
+                <p class="text-muted small mb-0 mt-2">{{ process.employeeEmail }}</p>
+                @if (process.department) {
+                  <p class="text-muted small mb-0">Departamento: {{ process.department }}</p>
+                }
+              </div>
+
+              <span class="badge" [ngClass]="getStatusClasses(process.status)">
+                {{ getStatusLabel(process.status) }}
+              </span>
+            </div>
+
+            <!-- Progreso -->
+            <div class="d-flex justify-content-between mb-2">
+              <span class="small fw-semibold">Progreso</span>
+              <span class="small fw-semibold">{{ process.progress }}%</span>
+            </div>
+
+            <progress
+              class="onboarding-progress mb-3"
+              [class.is-complete]="isComplete(process)"
+              max="100"
+              [value]="process.progress"
+              [attr.aria-label]="getProgressLabel(process.employeeName)"
+            ></progress>
+
+            @if (managementError()) {
+              <div class="alert alert-danger mb-3" role="alert">
+                {{ managementError() }}
+              </div>
+            }
+
+            <!-- Actividades -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <h4 class="h6 fw-semibold mb-0">
+                Actividades ({{ getCompletedTaskCount(process) }}/{{ process.tasks.length }})
+              </h4>
+
+              @if (canManage) {
+                <button type="button" class="btn btn-sm btn-primary" (click)="openTaskModal()">
+                  <i class="bi bi-plus-circle me-1"></i>
+                  Agregar actividad
+                </button>
+              }
+            </div>
+
+            @if (hasNoTasks(process)) {
+              <div class="text-center py-4 border rounded-3">
+                <i class="bi bi-clipboard-check fs-2 text-muted d-block mb-2"></i>
+                <p class="text-muted small mb-0">Todavía no hay actividades registradas.</p>
+              </div>
+            } @else {
+              <ul class="list-unstyled mb-0">
+                @for (task of process.tasks; track task.id) {
+                  <li
+                    class="task-row d-flex align-items-start justify-content-between gap-3 border rounded-3 p-3 mb-2"
+                    [class.is-done]="task.completed"
+                  >
+                    <div class="d-flex align-items-start gap-2">
+                      <i class="bi" [ngClass]="getTaskIconClasses(task.completed)"></i>
+
+                      <div>
+                        <p class="small fw-medium mb-0">{{ task.title }}</p>
+                        <p class="text-muted small mb-0">{{ task.description }}</p>
+                      </div>
+                    </div>
+
+                    @if (canCompleteTask(process, task)) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        (click)="completeTask(task)"
+                        [disabled]="isAnyTaskBusy()"
+                      >
+                        @if (isTaskBusy(task)) {
+                          <span
+                            class="spinner-border spinner-border-sm me-1"
+                            aria-hidden="true"
+                          ></span>
+                        }
+                        Completar
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal para agregar actividad -->
+  @if (showTaskModal()) {
+    <div class="modal-backdrop fade show task-modal-backdrop"></div>
+
+    <div
+      class="modal fade show d-block task-modal"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-task-title"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-semibold" id="add-task-title">Agregar actividad</h5>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeTaskModal()"
+              [disabled]="isCreatingTask()"
+            ></button>
+          </div>
+
+          <form [formGroup]="taskForm" (ngSubmit)="createTask()" novalidate>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label for="task-title" class="form-label"
+                  >Título<span class="required-mark">*</span></label
+                >
+
+                <input
+                  id="task-title"
+                  type="text"
+                  class="form-control"
+                  formControlName="title"
+                  placeholder="Ej. Entregar documentación"
+                  [class.is-invalid]="isTaskTitleInvalid"
+                />
+
+                @if (isTaskTitleInvalid) {
+                  <p class="text-danger small mb-0 mt-1">El título es obligatorio.</p>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label for="task-description" class="form-label fw-semibold">Descripción</label>
+
+                <textarea
+                  id="task-description"
+                  class="form-control"
+                  formControlName="description"
+                  rows="3"
+                  placeholder="Describe brevemente la actividad."
+                ></textarea>
+              </div>
+
+              @if (taskModalError()) {
+                <div class="alert alert-danger mb-0" role="alert">
+                  {{ taskModalError() }}
+                </div>
+              }
+            </div>
+
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="closeTaskModal()"
+                [disabled]="isCreatingTask()"
+              >
+                Cancelar
+              </button>
+
+              <button type="submit" class="btn btn-primary" [disabled]="isTaskSubmitDisabled()">
+                @if (isCreatingTask()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                }
+                Guardar actividad
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

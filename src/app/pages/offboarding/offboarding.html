@@ -1,0 +1,365 @@
+<div class="page">
+  <app-page-header
+    title="Bajas"
+    subtitle="Da seguimiento al checklist de baja de los colaboradores dados de baja."
+  />
+
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar mensaje"
+        (click)="successMessage.set('')"
+      ></button>
+    </div>
+  }
+
+  @if (loadError()) {
+    <div class="alert alert-danger alert-inline align-items-center mb-4" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ loadError() }}</span>
+
+      <button
+        type="button"
+        class="btn btn-outline-danger btn-sm"
+        (click)="loadCases()"
+        [disabled]="isLoading()"
+      >
+        @if (isLoading()) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          Reintentando...
+        } @else {
+          <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+          Reintentar
+        }
+      </button>
+    </div>
+  }
+
+  <!-- Resumen -->
+  <section class="row g-3 mb-4" aria-label="Resumen de bajas">
+    <div class="col-6 col-lg-3">
+      <app-stat-card label="Total de bajas" [value]="cases().length" icon="bi-person-dash" />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="Pendientes"
+        [value]="pendingCount()"
+        icon="bi-hourglass-split"
+        tone="warning"
+      />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="En progreso"
+        [value]="inProgressCount()"
+        icon="bi-arrow-repeat"
+        tone="primary"
+      />
+    </div>
+
+    <div class="col-6 col-lg-3">
+      <app-stat-card
+        label="Completadas"
+        [value]="completedCount()"
+        icon="bi-patch-check"
+        tone="success"
+      />
+    </div>
+  </section>
+
+  <!-- Bajas -->
+  <section aria-labelledby="offboarding-cases-title">
+    <div class="section-heading">
+      <h3 id="offboarding-cases-title">Checklists de baja</h3>
+    </div>
+
+    @if (isLoading()) {
+      <app-loading-state message="Cargando bajas..." />
+    } @else {
+      @if (isEmpty()) {
+        <app-empty-state
+          icon="bi-person-dash"
+          title="Aún no hay bajas registradas."
+          description="Cuando se dé de baja a un colaborador desde el directorio de empleados, aquí verás su checklist."
+        />
+      } @else {
+        <!-- Pestañas por estado -->
+        <nav class="tabs-underline mb-3" role="tablist" aria-label="Filtrar bajas por estado">
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('all')"
+            [attr.aria-selected]="isStatusFilter('all')"
+            (click)="setStatusFilter('all')"
+          >
+            Todas <span class="badge tab-underline-count">{{ cases().length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('PENDING')"
+            [attr.aria-selected]="isStatusFilter('PENDING')"
+            (click)="setStatusFilter('PENDING')"
+          >
+            Pendientes <span class="badge tab-underline-count">{{ pendingCount() }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('IN_PROGRESS')"
+            [attr.aria-selected]="isStatusFilter('IN_PROGRESS')"
+            (click)="setStatusFilter('IN_PROGRESS')"
+          >
+            En progreso <span class="badge tab-underline-count">{{ inProgressCount() }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-underline-item"
+            [class.active]="isStatusFilter('COMPLETED')"
+            [attr.aria-selected]="isStatusFilter('COMPLETED')"
+            (click)="setStatusFilter('COMPLETED')"
+          >
+            Completadas <span class="badge tab-underline-count">{{ completedCount() }}</span>
+          </button>
+        </nav>
+
+        @if (hasNoFilterMatches()) {
+          <app-empty-state
+            icon="bi-funnel"
+            title="Ninguna baja coincide con ese estado"
+            description="Prueba con otra pestaña para ver las demás bajas."
+          />
+        } @else {
+          <div class="table-responsive offboarding-table-wrap">
+            <table class="table table-hover align-middle offboarding-table">
+              <thead>
+                <tr>
+                  <th scope="col">Empleado</th>
+                  <th scope="col">Motivo de baja</th>
+                  <th scope="col">Progreso</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (offboardingCase of filteredCases(); track offboardingCase.id) {
+                  <tr class="case-row" (click)="openManagement(offboardingCase)">
+                    <td>
+                      <app-employee-profile
+                        [fullName]="offboardingCase.employeeName"
+                        [position]="offboardingCase.position"
+                        [photoUrl]="offboardingCase.employeeAvatarUrl"
+                        size="md"
+                      />
+                    </td>
+
+                    <td>{{ getReasonLabel(offboardingCase.reasonType) }}</td>
+
+                    <td>
+                      <div class="offboarding-progress-cell">
+                        <progress
+                          class="offboarding-progress"
+                          [class.is-complete]="isComplete(offboardingCase)"
+                          max="100"
+                          [value]="offboardingCase.progress"
+                          [attr.aria-label]="getProgressLabel(offboardingCase.employeeName)"
+                        ></progress>
+                        <span class="small fw-semibold">{{ offboardingCase.progress }}%</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="badge" [ngClass]="getStatusClasses(offboardingCase.status)">
+                        {{ getStatusLabel(offboardingCase.status) }}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        class="case-link"
+                        [attr.aria-label]="getDetailAriaLabel(offboardingCase)"
+                        (click)="onCaseLinkClick($event, offboardingCase)"
+                      >
+                        Ver detalles
+                        <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    }
+
+    @if (hasPagination()) {
+      <nav class="pager" aria-label="Paginación">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isFirstPage()"
+          (click)="previousPage()"
+        >
+          <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+          Anterior
+        </button>
+
+        <span class="pager-status">Página {{ currentPageNumber() }} de {{ totalPages() }}</span>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          [disabled]="isLastPage()"
+          (click)="nextPage()"
+        >
+          Siguiente
+          <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+        </button>
+      </nav>
+    }
+  </section>
+
+  <!-- Modal de detalle de la baja -->
+  @if (selectedCase(); as offboardingCase) {
+    <div class="modal-backdrop fade show"></div>
+
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="offboarding-detail-title"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="modal-title h5 fw-semibold mb-0" id="offboarding-detail-title">
+              Detalle de la baja
+            </h3>
+
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              (click)="closeManagement()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            <!-- Información del colaborador -->
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+              <div class="overflow-hidden">
+                <app-employee-profile
+                  [fullName]="offboardingCase.employeeName"
+                  [position]="offboardingCase.position"
+                  [photoUrl]="offboardingCase.employeeAvatarUrl"
+                  size="md"
+                />
+                <p class="text-muted small mb-0 mt-2">{{ offboardingCase.employeeEmail }}</p>
+                @if (offboardingCase.department) {
+                  <p class="text-muted small mb-0">
+                    Departamento: {{ offboardingCase.department }}
+                  </p>
+                }
+              </div>
+
+              <span class="badge" [ngClass]="getStatusClasses(offboardingCase.status)">
+                {{ getStatusLabel(offboardingCase.status) }}
+              </span>
+            </div>
+
+            <!-- Motivo de baja -->
+            <dl class="detail-grid border-top pt-3 mb-3">
+              <div>
+                <dt class="detail-label">Motivo de baja</dt>
+                <dd class="detail-value">{{ getReasonLabel(offboardingCase.reasonType) }}</dd>
+              </div>
+
+              @if (offboardingCase.reasonDetail) {
+                <div>
+                  <dt class="detail-label">Detalle</dt>
+                  <dd class="detail-value">{{ offboardingCase.reasonDetail }}</dd>
+                </div>
+              }
+            </dl>
+
+            <!-- Progreso -->
+            <div class="d-flex justify-content-between mb-2">
+              <span class="small fw-semibold">Progreso</span>
+              <span class="small fw-semibold">{{ offboardingCase.progress }}%</span>
+            </div>
+
+            <progress
+              class="offboarding-progress mb-3"
+              [class.is-complete]="isComplete(offboardingCase)"
+              max="100"
+              [value]="offboardingCase.progress"
+              [attr.aria-label]="getProgressLabel(offboardingCase.employeeName)"
+            ></progress>
+
+            @if (managementError()) {
+              <div class="alert alert-danger mb-3" role="alert">
+                {{ managementError() }}
+              </div>
+            }
+
+            <!-- Pasos del checklist -->
+            <h4 class="h6 fw-semibold mb-3">
+              Pasos ({{ getCompletedItemCount(offboardingCase) }}/{{
+                offboardingCase.items.length
+              }})
+            </h4>
+
+            <ul class="list-unstyled mb-0">
+              @for (item of offboardingCase.items; track item.id) {
+                <li
+                  class="offboarding-item-row d-flex align-items-start justify-content-between gap-3 border rounded-3 p-3 mb-2"
+                  [class.is-done]="item.completed"
+                >
+                  <div class="d-flex align-items-start gap-2">
+                    <i class="bi" [ngClass]="getItemIconClasses(item.completed)"></i>
+
+                    <div>
+                      <p class="small fw-medium mb-0">{{ item.title }}</p>
+                      <p class="text-muted small mb-0">{{ item.description }}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-outline-success]="!item.completed"
+                    [class.btn-outline-secondary]="item.completed"
+                    (click)="toggleItem(item)"
+                    [disabled]="isAnyItemBusy()"
+                  >
+                    @if (isItemBusy(item)) {
+                      <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                    } @else if (item.completed) {
+                      Marcar pendiente
+                    } @else {
+                      Completar
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

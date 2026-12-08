@@ -1,0 +1,92 @@
+<div
+  class="modal fade show d-block"
+  tabindex="-1"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="google-event-detail-title"
+  (click)="onBackdropClick($event)"
+  (keydown.escape)="close()"
+>
+  <h2 id="google-event-detail-title" class="visually-hidden">
+    Detalle del evento de Google Calendar
+  </h2>
+
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content event-detail-modal calendar-event-google-modal">
+      <div class="modal-header align-items-start">
+        <div class="d-flex align-items-start gap-3 me-3">
+          <div class="event-date-block" aria-hidden="true">
+            <span class="event-date-day">{{ day() }}</span>
+            <span class="event-date-month">{{ month() }}</span>
+          </div>
+
+          <div>
+            <h3 class="modal-title h5 mb-2">{{ event().title }}</h3>
+
+            <span class="badge bg-info text-dark">
+              <i class="bi bi-google me-1" aria-hidden="true"></i>
+              Google Calendar
+            </span>
+            @if (event().allDay) {
+              <span class="badge bg-secondary ms-1">Todo el día</span>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Cerrar detalle del evento de Google"
+          (click)="close()"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="event-meta mb-4">
+          <div class="event-meta-item">
+            <span class="event-meta-icon" aria-hidden="true">
+              <i class="bi bi-clock"></i>
+            </span>
+            <div>
+              <span class="event-meta-label">Horario</span>
+              <span class="event-meta-value">{{ schedule() }}</span>
+            </div>
+          </div>
+
+          @if (event().location) {
+            <div class="event-meta-item">
+              <span class="event-meta-icon" aria-hidden="true">
+                <i class="bi bi-geo-alt"></i>
+              </span>
+              <div>
+                <span class="event-meta-label">Ubicación</span>
+                <span class="event-meta-value">{{ event().location }}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <h4 class="h6 fw-semibold">Descripción</h4>
+        <p class="mb-0">{{ description() }}</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="close()">Cerrar</button>
+
+        @if (event().htmlLink) {
+          <a
+            class="btn btn-primary"
+            [href]="event().htmlLink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="bi bi-box-arrow-up-right me-2"></i>
+            Abrir en Google Calendar
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop fade show"></div>

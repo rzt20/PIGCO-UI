@@ -1,0 +1,163 @@
+@use '../../../styles/variables' as *;
+
+// Paleta de la pantalla Inicio (referencia de Figma).
+//
+// Se declara con ámbito local en lugar de cambiar la paleta global para que el
+// resto de pantallas conserve su tema actual. Las variables de Bootstrap se
+// heredan a los componentes hijos (stat-card, badges, chips...), así que basta
+// con redefinirlas aquí.
+$home-orange: #f6a016;
+$home-amber: #975505;
+$home-amber-soft: #fff2dc;
+$home-amber-border: #fbd9a2;
+$home-green: #1f7a52;
+$home-green-soft: #e7f9f1;
+$home-green-border: #bfe8d5;
+
+.home-page {
+  // Naranja de marca: botones, enlaces de acción e iconos destacados.
+  --bs-primary: #{$home-orange};
+  --bs-primary-rgb: 246, 160, 22;
+  --bs-primary-text-emphasis: #{$home-amber};
+  --bs-primary-bg-subtle: #{$home-amber-soft};
+  --bs-primary-border-subtle: #{$home-amber-border};
+
+  // Acento: mismas acciones suaves (chips de actividad, acciones rápidas).
+  --bs-accent: #{$home-orange};
+  --bs-accent-rgb: 246, 160, 22;
+  --bs-accent-text-emphasis: #{$home-amber};
+  --bs-accent-bg-subtle: #{$home-amber-soft};
+  --bs-accent-border-subtle: #{$home-amber-border};
+
+  // Información: insignias de fecha de los próximos eventos.
+  --bs-info: #{$home-orange};
+  --bs-info-rgb: 246, 160, 22;
+  --bs-info-text-emphasis: #{$home-amber};
+  --bs-info-bg-subtle: #{$home-amber-soft};
+  --bs-info-border-subtle: #{$home-amber-border};
+
+  // Advertencia: solicitudes pendientes por antigüedad.
+  --bs-warning: #{$home-orange};
+  --bs-warning-rgb: 246, 160, 22;
+  --bs-warning-text-emphasis: #{$home-amber};
+  --bs-warning-bg-subtle: #{$home-amber-soft};
+  --bs-warning-border-subtle: #{$home-amber-border};
+
+  // Éxito: indicadores positivos (eventos de la semana, altas).
+  --bs-success: #{$home-green};
+  --bs-success-rgb: 31, 122, 82;
+  --bs-success-text-emphasis: #{$home-green};
+  --bs-success-bg-subtle: #{$home-green-soft};
+  --bs-success-border-subtle: #{$home-green-border};
+
+  // Enlaces de sección ("Ver calendario", "Ver las N solicitudes").
+  --bs-link-color: #{$home-amber};
+  --bs-link-color-rgb: 151, 85, 5;
+  --bs-link-hover-color: #7a4404;
+  --bs-link-hover-color-rgb: 122, 68, 4;
+}
+
+// El número de tarjetas varía según el rol (con o sin Empleados), así que se
+// reparten con CSS Grid en vez de columnas fijas de Bootstrap: siempre llenan
+// el ancho disponible sin dejar un hueco cuando el conteo no cuadra en filas.
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+// Envoltura de una stat-card navegable: el chevron refuerza que lleva a otra
+// sección y se desplaza al pasar el cursor, igual que las tarjetas de acceso
+// rápido de otras páginas.
+.stat-card-nav {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat-card-chevron {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: var(--bs-secondary-color);
+  transition:
+    transform 0.18s ease,
+    color 0.18s ease;
+}
+
+.stat-card-nav:hover .stat-card-chevron,
+.stat-card-nav:focus-visible .stat-card-chevron {
+  color: var(--bs-primary);
+  transform: translateX(3px);
+}
+
+.attention-list .list-group-item {
+  border-color: var(--bs-border-color);
+}
+
+// Fila de "Solicitudes pendientes": toda la fila lleva a Solicitudes, igual
+// que un card-link, así que el cursor y el color se heredan del contenido.
+.attention-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: inherit;
+}
+
+.attention-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.event-day-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  padding-block: 0.3rem;
+  line-height: 1.1;
+  background-color: var(--bs-info-bg-subtle);
+  border-radius: 0.5rem;
+}
+
+.event-day-badge-month {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--bs-info-text-emphasis);
+}
+
+.event-day-badge-day {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--bs-info-text-emphasis);
+}
+
+.activity-list .list-group-item {
+  border-color: var(--bs-border-color);
+}
+
+// Esqueleto de carga: mismas formas que el contenido real (chip, líneas, pills).
+.skeleton-chip {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: $pigco-radius-lg;
+}
+
+.skeleton-pill {
+  display: inline-block;
+  width: 7.5rem;
+  height: 2.25rem;
+  border-radius: 50rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card-chevron {
+    transition: none;
+  }
+}

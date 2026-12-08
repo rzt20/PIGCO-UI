@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.page-header-text {
+  min-width: 0;
+  max-width: 48rem;
+}
+
+.page-title {
+  margin: 0 0 0.25rem;
+  font-size: calc(1.3rem + 0.45vw);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+
+  @media (min-width: 1200px) {
+    font-size: 1.65rem;
+  }
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:empty {
+    display: none;
+  }
+}

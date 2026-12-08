@@ -1,0 +1,129 @@
+<div class="app-shell d-flex min-vh-100">
+  <!-- Menú lateral -->
+  <aside
+    id="app-sidebar"
+    class="sidebar bg-sidebar d-flex flex-column vh-100 flex-shrink-0 overflow-hidden"
+    [class.collapsed]="collapsed()"
+    [class.mobile-open]="mobileMenuOpen()"
+    aria-label="Menú lateral"
+  >
+    <!-- Logo -->
+    <div
+      class="sidebar-brand d-flex align-items-center justify-content-center gap-2 px-3 text-nowrap"
+    >
+      <img src="/LOGO-IWA.png" alt="PIGCO" class="brand-logo-img" />
+
+      <button
+        type="button"
+        class="sidebar-close btn btn-link ms-auto d-lg-none"
+        aria-label="Cerrar menú"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Navegación -->
+    <nav
+      class="sidebar-nav nav flex-column flex-nowrap gap-1 p-3 flex-grow-1"
+      aria-label="Menú principal"
+    >
+      <span class="nav-section-label nav-label">Menú</span>
+
+      @for (item of navItems; track item.path) {
+        <a
+          class="nav-link d-flex align-items-center gap-3 rounded-2 lh-sm"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          [attr.title]="collapsed() ? item.title : null"
+        >
+          <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+          <span class="nav-label">{{ item.title }}</span>
+        </a>
+      }
+    </nav>
+
+    <!-- Acciones del menú -->
+    <div class="sidebar-footer p-3 d-none d-lg-block">
+      <button
+        type="button"
+        class="nav-link d-none d-lg-flex align-items-center gap-3 w-100 rounded-2 text-nowrap border-0 bg-transparent"
+        [attr.aria-expanded]="!collapsed()"
+        aria-controls="app-sidebar"
+        [attr.title]="collapsed() ? 'Expandir menú' : null"
+        (click)="toggleSidebar()"
+      >
+        <i
+          class="bi"
+          [class.bi-layout-sidebar-inset]="!collapsed()"
+          [class.bi-layout-sidebar]="collapsed()"
+          aria-hidden="true"
+        ></i>
+        <span class="nav-label">Contraer menú</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Fondo del menú en móvil -->
+  @if (mobileMenuOpen()) {
+    <div class="sidebar-backdrop d-lg-none" aria-hidden="true" (click)="closeMobileMenu()"></div>
+  }
+
+  <!-- Contenido principal -->
+  <div class="app-main flex-grow-1 d-flex flex-column">
+    <!-- Encabezado: indica en qué sección está el usuario -->
+    <header class="app-header d-flex align-items-center gap-3 flex-shrink-0">
+      <button
+        type="button"
+        class="menu-toggle btn btn-light d-lg-none"
+        aria-label="Abrir menú"
+        aria-controls="app-sidebar"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        (click)="toggleMobileMenu()"
+      >
+        <i class="bi bi-list"></i>
+      </button>
+
+      <span
+        class="icon-chip icon-chip-sm icon-chip-accent d-none d-sm-inline-flex"
+        aria-hidden="true"
+      >
+        <i class="bi {{ currentSection().icon }}"></i>
+      </span>
+
+      <nav class="header-breadcrumb" aria-label="Ruta de navegación">
+        <ol class="breadcrumb flex-nowrap">
+          @if (currentSection().isHome) {
+            <li class="breadcrumb-item active text-truncate" aria-current="page">Inicio</li>
+          } @else {
+            <li class="breadcrumb-item d-none d-sm-block"><a routerLink="/">Inicio</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page">
+              {{ currentSection().title }}
+            </li>
+          }
+        </ol>
+      </nav>
+
+      <!-- Esquina derecha: fecha, notificaciones y usuario autenticado -->
+      <div class="header-actions ms-auto d-flex align-items-center gap-2">
+        <p class="header-date mb-0 d-none d-xl-block">
+          <i class="bi bi-calendar3 me-2" aria-hidden="true"></i>
+          {{ todayLabel }}
+        </p>
+
+        <app-notification-bell />
+
+        <span class="header-divider d-none d-sm-block" aria-hidden="true"></span>
+
+        <app-user-menu />
+      </div>
+    </header>
+
+    <!-- Contenido de las páginas -->
+    <main class="app-content flex-grow-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

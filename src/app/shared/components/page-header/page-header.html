@@ -1,0 +1,12 @@
+<header class="page-header">
+  <div class="page-header-text">
+    <h2 class="page-title">{{ title() }}</h2>
+    @if (subtitle()) {
+      <p class="page-subtitle">{{ subtitle() }}</p>
+    }
+  </div>
+
+  <div class="page-header-actions">
+    <ng-content />
+  </div>
+</header>

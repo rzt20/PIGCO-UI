@@ -1,0 +1,33 @@
+.notification-message {
+  overflow-wrap: anywhere;
+}
+
+.notification-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+// Vista de lista: el mensaje completo vive en el detalle.
+.notification-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// No leída: acento lateral y fondo apenas teñido. `.border-primary` de Bootstrap
+// pintaría los cuatro lados, así que aquí se limita al borde izquierdo.
+.notification-item.is-unread {
+  border-color: var(--bs-border-color) !important;
+  border-left: 4px solid var(--bs-primary) !important;
+  background-color: rgba(var(--bs-primary-rgb), 0.03);
+}
+
+.unread-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  background-color: var(--bs-primary);
+  border-radius: 50%;
+}

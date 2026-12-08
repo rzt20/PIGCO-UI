@@ -1,0 +1,333 @@
+<div class="page">
+  <app-page-header
+    title="Notificaciones"
+    subtitle="Consulta las actualizaciones sobre solicitudes de Capital Humano (CCHH) y eventos organizacionales."
+  />
+
+  <!-- Mensajes -->
+  @if (successMessage()) {
+    <div class="alert alert-success alert-inline align-items-center" role="status">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ successMessage() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        (click)="clearSuccessMessage()"
+      ></button>
+    </div>
+  }
+
+  @if (actionError()) {
+    <div class="alert alert-danger alert-inline align-items-center" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ actionError() }}</span>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Cerrar"
+        (click)="clearActionError()"
+      ></button>
+    </div>
+  }
+
+  @if (loadError()) {
+    <div class="alert alert-danger alert-inline align-items-center" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      <span class="alert-text">{{ loadError() }}</span>
+      <button type="button" class="btn btn-outline-danger btn-sm" (click)="loadNotifications()">
+        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- Resumen y acción global -->
+  <section class="row g-3 mb-4" aria-label="Resumen de notificaciones">
+    <div class="col-12 col-md-4">
+      <app-stat-card label="Total de notificaciones" [value]="totalElements()" icon="bi-bell" />
+    </div>
+
+    <div class="col-12 col-md-4">
+      <app-stat-card
+        label="No leídas en esta página"
+        [value]="unreadCount()"
+        icon="bi-envelope"
+        tone="warning"
+      />
+    </div>
+
+    <div class="col-12 col-md-4">
+      <app-stat-card
+        label="Leídas en esta página"
+        [value]="readCount()"
+        icon="bi-envelope-open"
+        tone="success"
+      />
+    </div>
+  </section>
+
+  @if (hasUnreadOnPage()) {
+    <div class="d-flex justify-content-end mb-3">
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-sm"
+        [disabled]="isMarkAllDisabled()"
+        [attr.aria-busy]="isMarkingAll()"
+        (click)="markAllAsRead()"
+      >
+        @if (isMarkingAll()) {
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          Marcando...
+        } @else {
+          <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
+          Marcar todas como leídas
+        }
+      </button>
+    </div>
+  }
+
+  <!-- Lista de notificaciones -->
+  @if (isLoading()) {
+    <app-loading-state message="Cargando notificaciones..." />
+  } @else if (!loadError()) {
+    @if (hasNotifications()) {
+      <section class="d-flex flex-column gap-2" aria-label="Lista de notificaciones">
+        @for (notification of notifications(); track notification.id) {
+          <article
+            class="card item-card notification-item"
+            [class.border-primary]="!notification.read"
+            [class.is-unread]="!notification.read"
+          >
+            <div class="card-body">
+              <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                <div class="d-flex gap-3 min-w-0">
+                  <span
+                    class="icon-chip"
+                    [class.icon-chip-primary]="isHrRequest(notification.type)"
+                    [class.icon-chip-info]="isEvent(notification.type)"
+                    aria-hidden="true"
+                  >
+                    <i
+                      class="bi"
+                      [class.bi-person-workspace]="isHrRequest(notification.type)"
+                      [class.bi-calendar-event]="isEvent(notification.type)"
+                    ></i>
+                  </span>
+
+                  <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      @if (!notification.read) {
+                        <span class="unread-dot" aria-hidden="true"></span>
+                      }
+                      <h6 class="notification-title mb-0">{{ getTitle(notification) }}</h6>
+
+                      <span
+                        class="badge"
+                        [class.badge-soft-primary]="!notification.read"
+                        [class.badge-soft-secondary]="notification.read"
+                      >
+                        {{ notification.read ? 'Leída' : 'No leída' }}
+                      </span>
+
+                      <span class="badge badge-soft-secondary">
+                        {{ getTypeLabel(notification.type) }}
+                      </span>
+                    </div>
+
+                    <p class="notification-excerpt text-body-secondary mb-2">
+                      {{ getMessage(notification) }}
+                    </p>
+
+                    <small class="text-body-secondary">
+                      <i class="bi bi-clock me-1" aria-hidden="true"></i>
+                      {{ formatDateTime(notification.createdAt) }}
+                    </small>
+                  </div>
+                </div>
+
+                <div
+                  class="d-flex flex-wrap align-items-start gap-2 justify-content-md-end flex-shrink-0"
+                >
+                  @if (!notification.read) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm text-nowrap"
+                      [disabled]="isMarking()"
+                      (click)="markAsRead(notification)"
+                    >
+                      @if (isMarkingNotification(notification)) {
+                        <span
+                          class="spinner-border spinner-border-sm me-1"
+                          aria-hidden="true"
+                        ></span>
+                        Marcando...
+                      } @else {
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>
+                        Marcar como leída
+                      }
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm text-nowrap"
+                    [disabled]="isMarking()"
+                    (click)="openDetail(notification)"
+                  >
+                    <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                    Ver detalle
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    } @else {
+      <!-- Estado vacío general -->
+      <app-empty-state
+        icon="bi-bell-slash"
+        title="No hay notificaciones disponibles."
+        description="Aquí verás las novedades de tus solicitudes de Capital Humano (CCHH) y de los eventos en los que participas."
+      />
+    }
+  }
+
+  <!-- Paginación -->
+  @if (showPagination()) {
+    <nav class="pager" aria-label="Paginación">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="isFirstPage()"
+        (click)="previousPage()"
+      >
+        <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>
+        Anterior
+      </button>
+
+      <span class="pager-status">Página {{ currentPageNumber() }} de {{ totalPages() }}</span>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        [disabled]="isLastPage()"
+        (click)="nextPage()"
+      >
+        Siguiente
+        <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+      </button>
+    </nav>
+  }
+
+  <!-- Modal de detalle -->
+  @if (selectedNotification(); as notification) {
+    <div
+      class="modal fade show d-block"
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notificationDetailTitle"
+      aria-describedby="notificationDetailBody"
+      (click)="onBackdropClick($event)"
+      (keydown.escape)="onEscape()"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-semibold" id="notificationDetailTitle">
+              <i class="bi me-2" [class]="getTypeIcon(notification.type)"></i>
+              {{ getTitle(notification) }}
+            </h5>
+
+            <button
+              #detailClose
+              type="button"
+              class="btn-close"
+              aria-label="Cerrar"
+              [disabled]="isMarking()"
+              (click)="closeDetail()"
+            ></button>
+          </div>
+
+          <div class="modal-body" id="notificationDetailBody">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+              <span
+                class="badge"
+                [class.badge-soft-primary]="!notification.read"
+                [class.badge-soft-secondary]="notification.read"
+              >
+                {{ notification.read ? 'Leída' : 'No leída' }}
+              </span>
+
+              <span class="badge badge-soft-secondary">
+                {{ getTypeLabel(notification.type) }}
+              </span>
+            </div>
+
+            <p class="notification-message mb-3">{{ getMessage(notification) }}</p>
+
+            <small class="text-muted">
+              <i class="bi bi-clock me-1"></i>
+              {{ formatDateTime(notification.createdAt) }}
+            </small>
+
+            @if (detailError()) {
+              <div class="alert alert-danger mt-3 mb-0" role="alert">
+                {{ detailError() }}
+              </div>
+            }
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [disabled]="isMarking()"
+              (click)="closeDetail()"
+            >
+              Cerrar
+            </button>
+
+            @if (notification.referenceId) {
+              <a
+                class="btn btn-outline-primary"
+                [routerLink]="getReferenceRoute(notification.type)"
+                (click)="openReference(notification)"
+              >
+                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+                {{ getReferenceLabel(notification.type) }}
+              </a>
+            }
+
+            @if (!notification.read) {
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="isMarking()"
+                (click)="markAsRead(notification, true)"
+              >
+                @if (isMarkingNotification(notification)) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  Marcando...
+                } @else {
+                  <i class="bi bi-check2 me-1"></i>
+                  Marcar como leída
+                }
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal-backdrop fade show"
+      role="button"
+      tabindex="-1"
+      aria-label="Cerrar detalle"
+      (click)="closeDetail()"
+    ></div>
+  }
+</div>

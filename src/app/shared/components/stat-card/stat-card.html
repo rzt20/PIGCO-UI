@@ -1,0 +1,15 @@
+<div class="card stat-card h-100">
+  <div class="card-body">
+    <span [class]="chipClass()" aria-hidden="true">
+      <i class="bi {{ icon() }}"></i>
+    </span>
+
+    <div class="stat-card-text">
+      <p class="stat-card-label">{{ label() }}</p>
+      <p class="stat-card-value">{{ value() }}</p>
+      @if (hint()) {
+        <p [class]="hintClass()">{{ hint() }}</p>
+      }
+    </div>
+  </div>
+</div>
